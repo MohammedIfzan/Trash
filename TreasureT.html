@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trash To Treasure — Give. Find. Reuse.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream:    #F5F0E8;
+    --sand:     #E8DCC8;
+    --terra:    #C4622D;
+    --terra-d:  #9E4A1E;
+    --moss:     #3D6B4F;
+    --moss-l:   #5A8C6A;
+    --charcoal: #1E1E1A;
+    --mid:      #6B6560;
+    --gold:     #D4A853;
+    --white:    #FDFAF4;
+    --r: 14px;
+    --shadow: 0 8px 40px rgba(30,30,26,.12);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    overflow-x: hidden;
+    cursor: default;
+  }
+  img { display: block; max-width: 100%; }
+  a { text-decoration: none; color: inherit; }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: .35;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--sand); }
+  ::-webkit-scrollbar-thumb { background: var(--terra); border-radius: 3px; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 70px;
+    background: rgba(245,240,232,.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(196,98,45,.15);
+    transition: box-shadow .3s;
+  }
+  nav.scrolled { box-shadow: 0 4px 30px rgba(30,30,26,.1); }
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 900;
+    color: var(--charcoal);
+  }
+  .nav-logo span { color: var(--terra); }
+  .nav-logo .icon {
+    width: 36px; height: 36px;
+    background: var(--terra);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .nav-links { display: flex; align-items: center; gap: 32px; }
+  .nav-links a {
+    font-size: .875rem; font-weight: 500; color: var(--mid);
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--terra); }
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+  .btn-ghost {
+    padding: 8px 20px; border: 1.5px solid var(--charcoal); border-radius: 50px;
+    font-family: 'DM Sans', sans-serif; font-size: .85rem; font-weight: 500;
+    background: transparent; cursor: pointer; color: var(--charcoal);
+    transition: all .2s;
+  }
+  .btn-ghost:hover { background: var(--charcoal); color: var(--cream); }
+  .btn-primary {
+    padding: 9px 22px; border-radius: 50px; border: none;
+    background: var(--terra); color: white;
+    font-family: 'DM Sans', sans-serif; font-size: .85rem; font-weight: 500;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-primary:hover { background: var(--terra-d); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(196,98,45,.35); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { width: 24px; height: 2px; background: var(--charcoal); border-radius: 2px; transition: .3s; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 100px 5% 60px;
+    gap: 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(196,98,45,.12) 0%, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(61,107,79,.1); border: 1px solid rgba(61,107,79,.3);
+    padding: 6px 16px; border-radius: 50px;
+    font-size: .78rem; font-weight: 500; color: var(--moss);
+    margin-bottom: 24px;
+    animation: fadeUp .6s ease both;
+  }
+  .hero-badge .dot { width: 7px; height: 7px; background: var(--moss); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5.5vw, 4.8rem);
+    font-weight: 900; line-height: 1.05;
+    color: var(--charcoal);
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero-title em { color: var(--terra); font-style: italic; }
+  .hero-title .line2 { display: block; }
+  .hero-sub {
+    margin-top: 20px; max-width: 480px;
+    font-size: 1.05rem; line-height: 1.7; color: var(--mid);
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-actions {
+    display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap;
+    animation: fadeUp .7s .3s ease both;
+  }
+  .btn-lg {
+    padding: 14px 32px; border-radius: 50px; font-size: 1rem; font-weight: 500;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .25s;
+    border: none;
+  }
+  .btn-lg.primary { background: var(--terra); color: white; }
+  .btn-lg.primary:hover { background: var(--terra-d); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(196,98,45,.4); }
+  .btn-lg.outline { background: transparent; border: 2px solid var(--charcoal); color: var(--charcoal); }
+  .btn-lg.outline:hover { background: var(--charcoal); color: var(--cream); transform: translateY(-2px); }
+  .hero-stats {
+    display: flex; gap: 36px; margin-top: 48px;
+    animation: fadeUp .7s .4s ease both;
+  }
+  .stat-item { display: flex; flex-direction: column; }
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.6rem; font-weight: 700; color: var(--terra);
+  }
+  .stat-lbl { font-size: .78rem; color: var(--mid); margin-top: 2px; }
+
+  /* Hero visual */
+  .hero-visual {
+    position: relative; animation: fadeIn .9s .2s ease both;
+  }
+  .hero-cards-stack { position: relative; height: 520px; }
+  .hcard {
+    position: absolute; border-radius: 20px; overflow: hidden;
+    background: white; box-shadow: var(--shadow);
+    transition: transform .4s ease;
+  }
+  .hcard:hover { transform: scale(1.02) rotate(0deg) !important; z-index: 10; }
+  .hcard-1 {
+    width: 280px; height: 340px; top: 20px; left: 40px;
+    transform: rotate(-4deg);
+  }
+  .hcard-2 {
+    width: 260px; height: 310px; top: 60px; right: 10px;
+    transform: rotate(3deg);
+  }
+  .hcard-3 {
+    width: 220px; height: 270px; bottom: 20px; left: 0;
+    transform: rotate(2deg);
+  }
+  .hcard-img {
+    width: 100%; height: 65%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+  }
+  .hcard-1 .hcard-img { background: linear-gradient(135deg, #F0E6D3, #E8D5B7); }
+  .hcard-2 .hcard-img { background: linear-gradient(135deg, #D4E8D4, #B7D4B7); }
+  .hcard-3 .hcard-img { background: linear-gradient(135deg, #E8D4C4, #D4B8A8); }
+  .hcard-body { padding: 14px 16px; }
+  .hcard-tag {
+    display: inline-block; padding: 2px 10px; border-radius: 50px;
+    font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+    margin-bottom: 6px;
+  }
+  .tag-free { background: rgba(61,107,79,.12); color: var(--moss); }
+  .tag-resell { background: rgba(212,168,83,.15); color: #9A7830; }
+  .tag-food { background: rgba(196,98,45,.12); color: var(--terra); }
+  .hcard-title { font-weight: 600; font-size: .9rem; color: var(--charcoal); }
+  .hcard-loc { font-size: .75rem; color: var(--mid); margin-top: 4px; }
+  .floating-pill {
+    position: absolute; background: white; border-radius: 50px;
+    padding: 10px 18px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 8px;
+    font-size: .8rem; font-weight: 500; color: var(--charcoal);
+    animation: float 3s ease-in-out infinite;
+  }
+  .fp-1 { top: 0; right: 30px; animation-delay: 0s; }
+  .fp-2 { bottom: 60px; right: 0; animation-delay: 1.5s; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  /* ── CATEGORY BAR ── */
+  .cat-bar {
+    background: var(--charcoal); padding: 20px 5%;
+    display: flex; gap: 12px; overflow-x: auto; align-items: center;
+  }
+  .cat-bar::-webkit-scrollbar { display: none; }
+  .cat-label { color: rgba(255,255,255,.4); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; margin-right: 8px; }
+  .cat-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 20px; border-radius: 50px; white-space: nowrap;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+    color: rgba(255,255,255,.8); font-size: .85rem; cursor: pointer;
+    transition: all .2s;
+  }
+  .cat-pill:hover, .cat-pill.active {
+    background: var(--terra); border-color: var(--terra); color: white;
+  }
+  .cat-pill .emoji { font-size: 1rem; }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 90px 5%; }
+  .section-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--terra); margin-bottom: 14px;
+  }
+  .section-eyebrow::before { content:''; width:24px; height:2px; background:var(--terra); }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    font-weight: 900; line-height: 1.1; color: var(--charcoal);
+  }
+  .section-title em { color: var(--terra); font-style: italic; }
+  .section-sub { margin-top: 12px; font-size: 1rem; color: var(--mid); max-width: 520px; line-height: 1.7; }
+
+  /* ── HOW IT WORKS ── */
+  .how { background: var(--white); }
+  .how-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; margin-top: 56px;
+  }
+  .how-step {
+    padding: 36px 32px; border-radius: 20px; background: var(--cream);
+    border: 1px solid var(--sand); position: relative; overflow: hidden;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .how-step:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; font-weight: 900; opacity: .06;
+    position: absolute; top: -10px; right: 20px;
+    line-height: 1; color: var(--charcoal);
+  }
+  .step-icon {
+    width: 56px; height: 56px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+    margin-bottom: 20px;
+  }
+  .si-1 { background: rgba(196,98,45,.12); }
+  .si-2 { background: rgba(61,107,79,.12); }
+  .si-3 { background: rgba(212,168,83,.15); }
+  .step-title { font-size: 1.15rem; font-weight: 600; margin-bottom: 10px; color: var(--charcoal); }
+  .step-desc { font-size: .9rem; color: var(--mid); line-height: 1.7; }
+
+  /* ── LISTINGS SECTION ── */
+  .listings-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; flex-wrap: gap; }
+  .view-all {
+    display: flex; align-items: center; gap: 6px;
+    font-size: .875rem; font-weight: 500; color: var(--terra);
+    cursor: pointer; transition: gap .2s;
+  }
+  .view-all:hover { gap: 10px; }
+  .listings-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .listing-card {
+    background: white; border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--sand); cursor: pointer;
+    transition: transform .3s, box-shadow .3s;
+    position: relative;
+  }
+  .listing-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(30,30,26,.12); }
+  .card-img {
+    height: 200px; width: 100%;
+    display: flex; align-items: center; justify-content: center; font-size: 3.5rem;
+    position: relative; overflow: hidden;
+  }
+  .card-bookmark {
+    position: absolute; top: 12px; right: 12px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,.9); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .9rem; transition: all .2s;
+  }
+  .card-bookmark:hover { background: white; transform: scale(1.1); }
+  .card-condition {
+    position: absolute; bottom: 12px; left: 12px;
+    background: rgba(30,30,26,.75); color: white; border-radius: 50px;
+    padding: 3px 12px; font-size: .7rem; font-weight: 500;
+    backdrop-filter: blur(4px);
+  }
+  .card-body { padding: 16px 18px; }
+  .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .card-title { font-size: 1rem; font-weight: 600; color: var(--charcoal); margin-bottom: 4px; }
+  .card-desc { font-size: .82rem; color: var(--mid); line-height: 1.5; margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; }
+  .card-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.05rem; font-weight: 700; color: var(--terra);
+  }
+  .card-price.free { color: var(--moss); }
+  .card-user { display: flex; align-items: center; gap: 7px; }
+  .user-av {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; font-weight: 600; color: white;
+  }
+  .card-username { font-size: .78rem; color: var(--mid); }
+
+  /* ── FOOD / ORPHANAGE SPECIAL SECTION ── */
+  .special { background: var(--charcoal); color: var(--cream); }
+  .special .section-eyebrow { color: var(--gold); }
+  .special .section-eyebrow::before { background: var(--gold); }
+  .special .section-title { color: var(--cream); }
+  .special .section-sub { color: rgba(245,240,232,.6); }
+  .special-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 52px; }
+  .special-card {
+    border-radius: 20px; padding: 32px;
+    border: 1px solid rgba(255,255,255,.1);
+    transition: border-color .3s, transform .3s;
+    position: relative; overflow: hidden;
+  }
+  .special-card:hover { border-color: rgba(255,255,255,.25); transform: translateY(-4px); }
+  .special-card::before {
+    content: '';
+    position: absolute; inset: 0; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255,255,255,.04), transparent);
+  }
+  .sc-food { background: rgba(196,98,45,.15); }
+  .sc-orphan { background: rgba(61,107,79,.15); }
+  .sc-icon { font-size: 2.8rem; margin-bottom: 18px; }
+  .sc-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--cream); margin-bottom: 10px; }
+  .sc-desc { font-size: .9rem; color: rgba(245,240,232,.65); line-height: 1.7; margin-bottom: 24px; }
+  .sc-items { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .sc-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px 16px;
+  }
+  .sc-item-icon { font-size: 1.3rem; }
+  .sc-item-text { font-size: .85rem; color: rgba(245,240,232,.8); }
+  .sc-item-badge { margin-left: auto; font-size: .7rem; font-weight: 600; padding: 3px 10px; border-radius: 50px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.7); }
+  .btn-outline-light {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 24px; border-radius: 50px;
+    border: 1.5px solid rgba(255,255,255,.3); background: transparent;
+    color: white; font-size: .875rem; font-weight: 500;
+    cursor: pointer; transition: all .2s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-outline-light:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.5); }
+
+  /* ── POST A LISTING CTA ── */
+  .post-cta {
+    background: var(--terra); color: white; text-align: center;
+    padding: 90px 5%;
+  }
+  .post-cta .section-eyebrow { color: rgba(255,255,255,.6); }
+  .post-cta .section-eyebrow::before { background: rgba(255,255,255,.4); }
+  .post-cta .section-title { color: white; margin: 0 auto; max-width: 600px; }
+  .post-cta .section-sub { color: rgba(255,255,255,.75); margin: 16px auto 40px; text-align: center; }
+  .post-steps {
+    display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-bottom: 48px;
+  }
+  .ps-item { display: flex; align-items: center; gap: 12px; }
+  .ps-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace; font-size: .85rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .ps-text { font-size: .9rem; color: rgba(255,255,255,.85); }
+  .btn-white {
+    padding: 14px 40px; border-radius: 50px; border: none;
+    background: white; color: var(--terra);
+    font-size: 1rem; font-weight: 600;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    transition: all .25s;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(0,0,0,.2); }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials { background: var(--white); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 52px; }
+  .testi-card {
+    background: var(--cream); border-radius: 18px; padding: 28px;
+    border: 1px solid var(--sand); transition: transform .3s, box-shadow .3s;
+  }
+  .testi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .testi-stars { color: var(--gold); font-size: 1.1rem; margin-bottom: 14px; letter-spacing: 2px; }
+  .testi-text { font-size: .92rem; color: var(--mid); line-height: 1.75; margin-bottom: 20px; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-av {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 700; color: white;
+  }
+  .testi-name { font-weight: 600; font-size: .9rem; }
+  .testi-loc { font-size: .78rem; color: var(--mid); }
+
+  /* ── CHAT PREVIEW ── */
+  .chat-section { background: var(--charcoal); }
+  .chat-section .section-title { color: var(--cream); }
+  .chat-section .section-sub { color: rgba(245,240,232,.6); }
+  .chat-section .section-eyebrow { color: var(--gold); }
+  .chat-section .section-eyebrow::before { background: var(--gold); }
+  .chat-layout {
+    display: grid; grid-template-columns: 1fr 1.4fr;
+    gap: 60px; align-items: center; margin-top: 52px;
+  }
+  .chat-features { display: flex; flex-direction: column; gap: 22px; }
+  .chat-feat {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.08);
+    background: rgba(255,255,255,.04);
+    transition: border-color .3s;
+  }
+  .chat-feat:hover { border-color: rgba(196,98,45,.4); }
+  .cf-icon {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+  }
+  .cf-1 { background: rgba(196,98,45,.2); }
+  .cf-2 { background: rgba(61,107,79,.2); }
+  .cf-3 { background: rgba(212,168,83,.2); }
+  .cf-title { font-weight: 600; color: var(--cream); font-size: .95rem; margin-bottom: 4px; }
+  .cf-desc { font-size: .82rem; color: rgba(245,240,232,.5); line-height: 1.6; }
+  .chat-window {
+    background: #2A2A25; border-radius: 24px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.4);
+  }
+  .cw-header {
+    padding: 16px 20px;
+    background: rgba(255,255,255,.05);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .cw-av {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--moss); display: flex; align-items: center;
+    justify-content: center; font-size: 1rem;
+  }
+  .cw-name { font-weight: 600; font-size: .9rem; color: var(--cream); }
+  .cw-status { font-size: .75rem; color: var(--moss-l); }
+  .cw-online { width: 8px; height: 8px; background: var(--moss-l); border-radius: 50%; margin-left: auto; }
+  .cw-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-height: 280px; }
+  .msg { max-width: 75%; }
+  .msg.them { align-self: flex-start; }
+  .msg.me { align-self: flex-end; }
+  .msg-bubble {
+    padding: 10px 14px; border-radius: 14px; font-size: .85rem; line-height: 1.5;
+  }
+  .them .msg-bubble { background: rgba(255,255,255,.09); color: rgba(245,240,232,.85); border-bottom-left-radius: 4px; }
+  .me .msg-bubble { background: var(--terra); color: white; border-bottom-right-radius: 4px; }
+  .msg-time { font-size: .68rem; color: rgba(245,240,232,.3); margin-top: 4px; text-align: right; }
+  .them .msg-time { text-align: left; }
+  .cw-input {
+    padding: 14px 20px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .cw-input-field {
+    flex: 1; background: rgba(255,255,255,.07); border: none; border-radius: 50px;
+    padding: 10px 18px; color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: .85rem;
+    outline: none;
+  }
+  .cw-input-field::placeholder { color: rgba(245,240,232,.3); }
+  .cw-send {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--terra); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: .9rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--charcoal); border-top: 1px solid rgba(255,255,255,.08);
+    padding: 64px 5% 32px;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  .footer-brand .nav-logo { margin-bottom: 16px; }
+  .footer-desc { font-size: .875rem; color: rgba(245,240,232,.45); line-height: 1.7; max-width: 280px; }
+  .footer-social { display: flex; gap: 10px; margin-top: 20px; }
+  .social-btn {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; color: rgba(245,240,232,.7); cursor: pointer;
+    transition: all .2s;
+  }
+  .social-btn:hover { background: var(--terra); border-color: var(--terra); color: white; }
+  .footer-col h4 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: rgba(245,240,232,.4); margin-bottom: 18px; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul li a { font-size: .875rem; color: rgba(245,240,232,.6); transition: color .2s; }
+  .footer-col ul li a:hover { color: var(--terra); }
+  .footer-bottom {
+    padding-top: 28px; border-top: 1px solid rgba(255,255,255,.08);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .8rem; color: rgba(245,240,232,.3); flex-wrap: wrap; gap: 12px;
+  }
+  .footer-bottom a { color: rgba(245,240,232,.4); }
+  .footer-bottom a:hover { color: var(--terra); }
+
+  /* ── MODAL (Login / Signup / Post Listing) ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(30,30,26,.7); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--white); border-radius: 24px;
+    width: 100%; max-width: 460px; padding: 40px;
+    position: relative; transform: translateY(20px);
+    transition: transform .3s; box-shadow: 0 40px 100px rgba(0,0,0,.3);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 18px; right: 20px;
+    background: var(--sand); border: none; border-radius: 50%;
+    width: 32px; height: 32px; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center; color: var(--mid);
+    transition: background .2s;
+  }
+  .modal-close:hover { background: var(--terra); color: white; }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem; font-weight: 900; color: var(--charcoal);
+    margin-bottom: 6px;
+  }
+  .modal-sub { font-size: .875rem; color: var(--mid); margin-bottom: 28px; }
+  .modal-tabs { display: flex; gap: 0; margin-bottom: 28px; background: var(--sand); border-radius: 50px; padding: 4px; }
+  .modal-tab {
+    flex: 1; padding: 8px; text-align: center; border-radius: 50px;
+    font-size: .875rem; font-weight: 500; cursor: pointer; transition: all .2s;
+    color: var(--mid); border: none; background: transparent; font-family: 'DM Sans', sans-serif;
+  }
+  .modal-tab.active { background: white; color: var(--charcoal); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: .8rem; font-weight: 500; color: var(--mid); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+  .form-input {
+    width: 100%; padding: 12px 16px; border-radius: 12px;
+    border: 1.5px solid var(--sand); background: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-size: .9rem; color: var(--charcoal);
+    transition: border-color .2s, box-shadow .2s; outline: none;
+  }
+  .form-input:focus { border-color: var(--terra); box-shadow: 0 0 0 3px rgba(196,98,45,.12); }
+  .form-input::placeholder { color: rgba(107,101,96,.5); }
+  select.form-input { cursor: pointer; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-submit {
+    width: 100%; padding: 13px; border-radius: 12px; border: none;
+    background: var(--terra); color: white;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: all .25s; margin-top: 8px;
+  }
+  .form-submit:hover { background: var(--terra-d); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(196,98,45,.35); }
+  .form-alt { text-align: center; font-size: .85rem; color: var(--mid); margin-top: 16px; }
+  .form-alt a { color: var(--terra); font-weight: 500; cursor: pointer; }
+  .upload-zone {
+    border: 2px dashed var(--sand); border-radius: 12px;
+    padding: 30px; text-align: center; cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .upload-zone:hover { border-color: var(--terra); background: rgba(196,98,45,.04); }
+  .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+  .upload-text { font-size: .85rem; color: var(--mid); }
+  .upload-text span { color: var(--terra); font-weight: 500; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; z-index: 2000;
+    background: var(--charcoal); color: var(--cream);
+    padding: 14px 22px; border-radius: 14px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: .875rem; font-weight: 500;
+    transform: translateY(20px); opacity: 0;
+    transition: all .3s; pointer-events: none;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success .ti { color: var(--moss-l); }
+  .toast.error .ti { color: var(--terra); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .hero { grid-template-columns: 1fr; padding-top: 110px; }
+    .hero-visual { display: none; }
+    .how-grid, .testi-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .chat-layout { grid-template-columns: 1fr; }
+    .chat-window { display: none; }
+    .special-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-actions .btn-ghost { display: none; }
+    .hamburger { display: flex; }
+    .how-grid, .testi-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .post-steps { flex-direction: column; align-items: flex-start; padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav id="navbar">
+  <a class="nav-logo" href="#">
+    <div class="icon">♻️</div>
+    Trash<span>2</span>Treasure
+  </a>
+  <div class="nav-links">
+    <a href="#listings">Browse</a>
+    <a href="#food">Food Rescue</a>
+    <a href="#how">How It Works</a>
+    <a href="#" onclick="openModal('post')">Post a Listing</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-ghost" onclick="openModal('login')">Log In</button>
+    <button class="btn-primary" onclick="openModal('signup')">Sign Up Free</button>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> 12,400+ items rescued this month</div>
+    <h1 class="hero-title">
+      Turn Your <em>Clutter</em>
+      <span class="line2">Into Someone's</span>
+      <span class="line2"><em>Treasure</em></span>
+    </h1>
+    <p class="hero-sub">Give away, resell, or find free items in your community. Real people. Real goods. Real impact. Zero waste.</p>
+    <div class="hero-actions">
+      <button class="btn-lg primary" onclick="openModal('post')">Post a Listing →</button>
+      <button class="btn-lg outline" onclick="document.getElementById('listings').scrollIntoView({behavior:'smooth'})">Browse Items</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">42K+</span>
+        <span class="stat-lbl">Active Users</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">189K</span>
+        <span class="stat-lbl">Items Reused</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">3.2T</span>
+        <span class="stat-lbl">Tonnes Saved</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-cards-stack">
+      <div class="hcard hcard-1" onclick="openModal('post')">
+        <div class="hcard-img">🪑</div>
+        <div class="hcard-body">
+          <span class="hcard-tag tag-free">Free</span>
+          <div class="hcard-title">Vintage Wooden Chair</div>
+          <div class="hcard-loc">📍 Coimbatore, 0.8km</div>
+        </div>
+      </div>
+      <div class="hcard hcard-2">
+        <div class="hcard-img">📱</div>
+        <div class="hcard-body">
+          <span class="hcard-tag tag-resell">₹450</span>
+          <div class="hcard-title">Old Samsung Phone</div>
+          <div class="hcard-loc">📍 Gandhipuram, 2.1km</div>
+        </div>
+      </div>
+      <div class="hcard hcard-3">
+        <div class="hcard-img">🥗</div>
+        <div class="hcard-body">
+          <span class="hcard-tag tag-food">Food</span>
+          <div class="hcard-title">Home-cooked Meals ×8</div>
+          <div class="hcard-loc">📍 RS Puram, 1.4km</div>
+        </div>
+      </div>
+      <div class="floating-pill fp-1">🌱 Eco-friendly platform</div>
+      <div class="floating-pill fp-2">💬 Chat in real-time</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORY BAR ── -->
+<div class="cat-bar">
+  <span class="cat-label">Browse by:</span>
+  <div class="cat-pill active" onclick="filterCategory(this, 'all')"><span class="emoji">✨</span> All Items</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'free')"><span class="emoji">🎁</span> Free / Donate</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'resell')"><span class="emoji">💰</span> Resell</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'food')"><span class="emoji">🍱</span> Food Rescue</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'furniture')"><span class="emoji">🪑</span> Furniture</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'electronics')"><span class="emoji">📱</span> Electronics</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'clothes')"><span class="emoji">👕</span> Clothes</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'books')"><span class="emoji">📚</span> Books</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'toys')"><span class="emoji">🧸</span> Toys & Kids</div>
+  <div class="cat-pill" onclick="filterCategory(this, 'plants')"><span class="emoji">🌿</span> Plants</div>
+</div>
+
+<!-- ── LISTINGS ── -->
+<section id="listings">
+  <div class="listings-header">
+    <div>
+      <div class="section-eyebrow">Latest Items</div>
+      <h2 class="section-title">Fresh <em>Finds</em> Near You</h2>
+    </div>
+    <span class="view-all">View All <span>→</span></span>
+  </div>
+  <div class="listings-grid" id="listings-grid">
+    <!-- Cards injected by JS -->
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="how reveal" id="how">
+  <div class="section-eyebrow">Simple Process</div>
+  <h2 class="section-title">How <em>It Works</em></h2>
+  <p class="section-sub">Three simple steps to rescue items from landfills and connect with your community.</p>
+  <div class="how-grid">
+    <div class="how-step">
+      <div class="step-num">01</div>
+      <div class="step-icon si-1">📸</div>
+      <div class="step-title">Snap & Post</div>
+      <p class="step-desc">Take a photo of anything you no longer need. Write a quick description, set a price (or make it free), and post in under 2 minutes.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">02</div>
+      <div class="step-icon si-2">💬</div>
+      <div class="step-title">Chat & Agree</div>
+      <p class="step-desc">Interested buyers message you directly through our built-in chat. Agree on pickup time, location, and any details — all in one place.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">03</div>
+      <div class="step-icon si-3">🤝</div>
+      <div class="step-title">Meet & Exchange</div>
+      <p class="step-desc">Meet locally, hand over the item, and complete the transaction. No shipping hassles. Everything stays in your community.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOD & ORPHANAGE ── -->
+<section class="special reveal" id="food">
+  <div class="section-eyebrow">Community Impact</div>
+  <h2 class="section-title">Beyond <em>Things</em> —<br>Real Community Care</h2>
+  <p class="section-sub">We go further than just goods. Our food rescue and orphanage matching program connects surplus with those who need it most.</p>
+  <div class="special-grid">
+    <div class="special-card sc-food">
+      <div class="sc-icon">🍲</div>
+      <div class="sc-title">Food Rescue Network</div>
+      <p class="sc-desc">Have leftover home-cooked food, restaurant surplus, or unopened groceries? Don't waste it — list it and someone nearby will pick it up today.</p>
+      <div class="sc-items">
+        <div class="sc-item">
+          <span class="sc-item-icon">🍛</span>
+          <span class="sc-item-text">Home-cooked Biryani × 6 portions</span>
+          <span class="sc-item-badge">1.2 km</span>
+        </div>
+        <div class="sc-item">
+          <span class="sc-item-icon">🥐</span>
+          <span class="sc-item-text">Bakery Bread — 12 loaves</span>
+          <span class="sc-item-badge">2.5 km</span>
+        </div>
+        <div class="sc-item">
+          <span class="sc-item-icon">🥦</span>
+          <span class="sc-item-text">Fresh Vegetables Bundle</span>
+          <span class="sc-item-badge">0.8 km</span>
+        </div>
+      </div>
+      <button class="btn-outline-light" onclick="openModal('post')">Donate Food →</button>
+    </div>
+    <div class="special-card sc-orphan">
+      <div class="sc-icon">🏠</div>
+      <div class="sc-title">Orphanage & NGO Connect</div>
+      <p class="sc-desc">Registered orphanages and NGOs can post their specific needs — clothes, books, toys, food. Donors match directly with verified organizations.</p>
+      <div class="sc-items">
+        <div class="sc-item">
+          <span class="sc-item-icon">👕</span>
+          <span class="sc-item-text">Sunshine Children's Home — needs clothes</span>
+          <span class="sc-item-badge">Verified ✓</span>
+        </div>
+        <div class="sc-item">
+          <span class="sc-item-icon">📚</span>
+          <span class="sc-item-text">Hope Academy — textbooks (Grade 3–8)</span>
+          <span class="sc-item-badge">Urgent</span>
+        </div>
+        <div class="sc-item">
+          <span class="sc-item-icon">🧸</span>
+          <span class="sc-item-text">Little Stars NGO — toys & games</span>
+          <span class="sc-item-badge">Verified ✓</span>
+        </div>
+      </div>
+      <button class="btn-outline-light">View All NGOs →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── POST CTA ── -->
+<section class="post-cta reveal">
+  <div class="section-eyebrow">Get Started</div>
+  <h2 class="section-title">Your Unwanted Items<br>Can Change Lives</h2>
+  <p class="section-sub">It only takes 2 minutes. No fees, no shipping, no stress. Just pure community goodness.</p>
+  <div class="post-steps">
+    <div class="ps-item"><div class="ps-num">1</div><div class="ps-text">Create a free account</div></div>
+    <div class="ps-item"><div class="ps-num">2</div><div class="ps-text">Take a photo & describe</div></div>
+    <div class="ps-item"><div class="ps-num">3</div><div class="ps-text">Set free or a price</div></div>
+    <div class="ps-item"><div class="ps-num">4</div><div class="ps-text">Wait for someone to message you!</div></div>
+  </div>
+  <button class="btn-white" onclick="openModal('post')">Post Your First Item — It's Free</button>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="testimonials reveal">
+  <div class="section-eyebrow">Real Stories</div>
+  <h2 class="section-title">People <em>Love</em> It</h2>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"I cleared out my entire old flat — gave away furniture, books, even kitchen stuff. Someone picked everything up in one day. Incredible!"</p>
+      <div class="testi-author">
+        <div class="testi-av" style="background:var(--terra)">P</div>
+        <div><div class="testi-name">Priya Ramesh</div><div class="testi-loc">Coimbatore</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Found a barely-used laptop for ₹2,500 instead of paying ₹25,000 new. The chat feature made it so easy to coordinate pickup."</p>
+      <div class="testi-author">
+        <div class="testi-av" style="background:var(--moss)">K</div>
+        <div><div class="testi-name">Karthik Selvan</div><div class="testi-loc">Gandhipuram</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Our restaurant lists leftover food every evening. Within 30 mins someone from a nearby NGO collects it. Zero food waste. This platform is gold."</p>
+      <div class="testi-author">
+        <div class="testi-av" style="background:var(--gold)">A</div>
+        <div><div class="testi-name">Anitha Lakshmi</div><div class="testi-loc">RS Puram</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CHAT SECTION ── -->
+<section class="chat-section reveal">
+  <div class="chat-layout">
+    <div>
+      <div class="section-eyebrow">Built-in Messaging</div>
+      <h2 class="section-title" style="color:var(--cream)">Chat. Agree.<br><em style="color:var(--gold)">Exchange.</em></h2>
+      <p class="section-sub" style="color:rgba(245,240,232,.6)">No need for WhatsApp or phone numbers. Our real-time chat keeps everything safe and in one place.</p>
+      <div class="chat-features" style="margin-top:36px">
+        <div class="chat-feat">
+          <div class="cf-icon cf-1">⚡</div>
+          <div><div class="cf-title">Real-time Messages</div><div class="cf-desc">Powered by Socket.IO — messages appear instantly with no refresh needed.</div></div>
+        </div>
+        <div class="chat-feat">
+          <div class="cf-icon cf-2">🔒</div>
+          <div><div class="cf-title">Privacy First</div><div class="cf-desc">Your phone number stays private. Chat through the platform until you're comfortable.</div></div>
+        </div>
+        <div class="chat-feat">
+          <div class="cf-icon cf-3">📋</div>
+          <div><div class="cf-title">Listing Context</div><div class="cf-desc">Every chat is linked to the listing so both parties always know what's being discussed.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-window">
+      <div class="cw-header">
+        <div class="cw-av">😊</div>
+        <div><div class="cw-name">Karthik S.</div><div class="cw-status">Online now</div></div>
+        <div class="cw-online"></div>
+      </div>
+      <div class="cw-body" id="chat-demo">
+        <div class="msg them">
+          <div class="msg-bubble">Hi! Is the wooden chair still available?</div>
+          <div class="msg-time">2:14 PM</div>
+        </div>
+        <div class="msg me">
+          <div class="msg-bubble">Yes it is! Just pick up, no delivery 😊</div>
+          <div class="msg-time">2:15 PM</div>
+        </div>
+        <div class="msg them">
+          <div class="msg-bubble">Perfect. Can I come by tomorrow evening around 6pm?</div>
+          <div class="msg-time">2:16 PM</div>
+        </div>
+        <div class="msg me">
+          <div class="msg-bubble">That works! I'll send you the address.</div>
+          <div class="msg-time">2:17 PM</div>
+        </div>
+      </div>
+      <div class="cw-input">
+        <input class="cw-input-field" placeholder="Type a message..." id="demo-input" onkeydown="sendDemoMsg(event)">
+        <button class="cw-send" onclick="sendDemoMsgBtn()">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo" style="color:var(--cream)">
+        <div class="icon">♻️</div>
+        Trash<span>2</span>Treasure
+      </div>
+      <p class="footer-desc">A community platform turning unwanted items into second chances. Reuse, donate, and rescue — together.</p>
+      <div class="footer-social">
+        <div class="social-btn">𝕏</div>
+        <div class="social-btn">f</div>
+        <div class="social-btn">in</div>
+        <div class="social-btn">▶</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="#">Browse Listings</a></li>
+        <li><a href="#">Food Rescue</a></li>
+        <li><a href="#">Donate Items</a></li>
+        <li><a href="#">NGO Corner</a></li>
+        <li><a href="#">Post a Listing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">Impact Report</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Centre</a></li>
+        <li><a href="#">Safety Tips</a></li>
+        <li><a href="#">Report a Listing</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Trash2Treasure. Built for communities, by the community.</span>
+    <span>Made with ❤️ in Coimbatore, India</span>
+  </div>
+</footer>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast">
+  <span class="ti" id="toast-icon">✓</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ── REVEAL ON SCROLL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// ── CATEGORY FILTER ──
+function filterCategory(el, cat) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const cards = document.querySelectorAll('.listing-card');
+  cards.forEach(c => {
+    const show = cat === 'all' || c.dataset.cat === cat;
+    c.style.display = show ? '' : 'none';
+    c.style.opacity = show ? '1' : '0';
+  });
+}
+
+// ── LISTINGS DATA ──
+const listings = [
+  { emoji:'🪑', bg:'#F0E6D3', title:'Vintage Wooden Chair', desc:'Solid teak, minor scratches on leg', cat:'free', tag:'Free', tagClass:'tag-free', price:'FREE', priceClass:'free', loc:'Coimbatore', dist:'0.8 km', user:'Priya R.', ucolor:'#C4622D', condition:'Good' },
+  { emoji:'📱', bg:'#D4E8D4', title:'Samsung Galaxy A52', desc:'Working well, cracked screen corner', cat:'electronics', tag:'₹1,200', tagClass:'tag-resell', price:'₹1,200', priceClass:'', loc:'Gandhipuram', dist:'2.1 km', user:'Karthik S.', ucolor:'#3D6B4F', condition:'Used' },
+  { emoji:'📚', bg:'#E8D4C4', title:'Engineering Textbooks ×12', desc:'Anna Univ 2nd yr CSE — full set', cat:'books', tag:'Free', tagClass:'tag-free', price:'FREE', priceClass:'free', loc:'Saibaba Colony', dist:'1.5 km', user:'Anitha L.', ucolor:'#D4A853', condition:'Like New' },
+  { emoji:'🍱', bg:'#D4E8E4', title:'Home-cooked Meals ×6', desc:'Rice, sambar, rasam — pickup by 8pm', cat:'food', tag:'Food', tagClass:'tag-food', price:'FREE', priceClass:'free', loc:'RS Puram', dist:'1.2 km', user:'Meena V.', ucolor:'#5A8C6A', condition:'Fresh' },
+  { emoji:'💻', bg:'#E4D4E8', title:'Dell Inspiron 15 Laptop', desc:'i5 8th gen, 8GB RAM, 256GB SSD', cat:'electronics', tag:'₹14,000', tagClass:'tag-resell', price:'₹14,000', priceClass:'', loc:'Peelamedu', dist:'4.3 km', user:'Ravi K.', ucolor:'#C4622D', condition:'Good' },
+  { emoji:'🌿', bg:'#D8EBD4', title:'Potted Money Plant + Pot', desc:'2 years old, very healthy', cat:'plants', tag:'Free', tagClass:'tag-free', price:'FREE', priceClass:'free', loc:'Singanallur', dist:'3.1 km', user:'Deepa S.', ucolor:'#3D6B4F', condition:'Healthy' },
+  { emoji:'👕', bg:'#EBE4D4', title:'Kids Clothes Bundle (age 4–6)', desc:'15 pieces, clean and ironed', cat:'clothes', tag:'Free', tagClass:'tag-free', price:'FREE', priceClass:'free', loc:'Ukkadam', dist:'2.8 km', user:'Lavanya M.', ucolor:'#D4A853', condition:'Good' },
+  { emoji:'🧸', bg:'#E8DCD4', title:'LEGO Set (Star Wars)', desc:'Complete, all pieces, with manual', cat:'toys', tag:'₹800', tagClass:'tag-resell', price:'₹800', priceClass:'', loc:'Town Hall', dist:'5.0 km', user:'Suresh P.', ucolor:'#9E4A1E', condition:'Like New' },
+];
+
+function renderListings(data) {
+  const grid = document.getElementById('listings-grid');
+  grid.innerHTML = data.map(l => `
+    <div class="listing-card" data-cat="${l.cat}" onclick="openModal('contact', '${l.title}')">
+      <div class="card-img" style="background: linear-gradient(135deg, ${l.bg}, ${l.bg}cc)">
+        <span style="font-size:3.5rem">${l.emoji}</span>
+        <button class="card-bookmark" onclick="event.stopPropagation(); bookmark(this)">🔖</button>
+        <span class="card-condition">${l.condition}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="hcard-tag ${l.tagClass}">${l.tag}</span>
+          <span style="font-size:.75rem;color:var(--mid)">📍 ${l.dist}</span>
+        </div>
+        <div class="card-title">${l.title}</div>
+        <div class="card-desc">${l.desc}</div>
+        <div class="card-footer">
+          <span class="card-price ${l.priceClass}">${l.price}</span>
+          <div class="card-user">
+            <div class="user-av" style="background:${l.ucolor}">${l.user[0]}</div>
+            <span class="card-username">${l.user}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderListings(listings);
+
+function bookmark(btn) {
+  btn.textContent = btn.textContent === '🔖' ? '🔒' : '🔖';
+  showToast('Saved to bookmarks!', 'success');
+}
+
+// ── MODAL ──
+const modals = {
+  login: () => `
+    <h2 class="modal-title">Welcome back</h2>
+    <p class="modal-sub">Log in to your Trash2Treasure account</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="openModal('login')">Log In</button>
+      <button class="modal-tab" onclick="openModal('signup')">Sign Up</button>
+    </div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="you@example.com"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" placeholder="••••••••"></div>
+    <button class="form-submit" onclick="fakeLogin()">Log In</button>
+    <p class="form-alt">Don't have an account? <a onclick="openModal('signup')">Sign up free</a></p>
+  `,
+  signup: () => `
+    <h2 class="modal-title">Join the community</h2>
+    <p class="modal-sub">Create your free account in seconds</p>
+    <div class="modal-tabs">
+      <button class="modal-tab" onclick="openModal('login')">Log In</button>
+      <button class="modal-tab active" onclick="openModal('signup')">Sign Up</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First Name</label><input class="form-input" placeholder="Priya"></div>
+      <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" placeholder="Ramesh"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="you@example.com"></div>
+    <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" placeholder="+91 98765 43210"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" placeholder="min. 8 characters"></div>
+    <div class="form-group"><label class="form-label">Account Type</label>
+      <select class="form-input">
+        <option>Individual</option>
+        <option>Restaurant / Food Business</option>
+        <option>NGO / Orphanage</option>
+      </select>
+    </div>
+    <button class="form-submit" onclick="fakeSignup()">Create Account — It's Free</button>
+    <p class="form-alt">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a></p>
+  `,
+  post: () => `
+    <h2 class="modal-title">Post a Listing</h2>
+    <p class="modal-sub">Takes less than 2 minutes — reach your whole community</p>
+    <div class="form-group">
+      <div class="upload-zone" onclick="showToast('Photo upload requires backend connection','error')">
+        <div class="upload-icon">📸</div>
+        <div class="upload-text"><span>Click to upload photos</span> or drag & drop<br><small style="color:var(--mid)">Up to 5 photos, max 5MB each</small></div>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Title</label><input class="form-input" placeholder="e.g. Wooden dining table"></div>
+    <div class="form-group"><label class="form-label">Category</label>
+      <select class="form-input">
+        <option>Furniture</option><option>Electronics</option><option>Clothes</option>
+        <option>Books & Stationery</option><option>Toys & Kids</option>
+        <option>Food Rescue</option><option>Plants</option><option>Other</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Type</label>
+        <select class="form-input"><option>Free / Donate</option><option>Resell</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Price (leave 0 if free)</label><input class="form-input" type="number" placeholder="₹ 0"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" rows="3" placeholder="Describe the condition, size, reason for giving away..."></textarea></div>
+    <div class="form-group"><label class="form-label">Location</label><input class="form-input" placeholder="e.g. Gandhipuram, Coimbatore"></div>
+    <button class="form-submit" onclick="fakePost()">Submit Listing for Review →</button>
+  `,
+  contact: (title) => `
+    <h2 class="modal-title">Contact Seller</h2>
+    <p class="modal-sub">Send a message about: <strong>${title}</strong></p>
+    <div class="form-group"><label class="form-label">Your Message</label>
+      <textarea class="form-input" rows="4" placeholder="Hi! Is this still available? I can pick up tomorrow..."></textarea>
+    </div>
+    <div class="form-group"><label class="form-label">Preferred Pickup Time</label>
+      <input class="form-input" type="datetime-local">
+    </div>
+    <button class="form-submit" onclick="fakeMsg()">Send Message →</button>
+    <p class="form-alt">You'll need to <a onclick="openModal('login')">log in</a> to chat</p>
+  `
+};
+
+function openModal(type, arg) {
+  const m = document.getElementById('modal');
+  document.getElementById('modal-content').innerHTML = modals[type](arg);
+  m.classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if(e.target.id === 'modal') closeModal(); }
+
+// ── FAKE ACTIONS ──
+function fakeLogin() { closeModal(); showToast('Welcome back! 👋', 'success'); }
+function fakeSignup() { closeModal(); showToast('Account created! Welcome to the community 🎉', 'success'); }
+function fakePost() { closeModal(); showToast('Listing submitted for admin review ✓', 'success'); }
+function fakeMsg() { closeModal(); showToast('Message sent! You\'ll hear back soon 💬', 'success'); }
+
+// ── TOAST ──
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = type === 'success' ? '✓' : '⚠';
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ── DEMO CHAT ──
+function sendDemoMsg(e) { if(e.key === 'Enter') sendDemoMsgBtn(); }
+function sendDemoMsgBtn() {
+  const inp = document.getElementById('demo-input');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  const chat = document.getElementById('chat-demo');
+  const now = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'msg me';
+  div.innerHTML = `<div class="msg-bubble">${msg}</div><div class="msg-time">${now}</div>`;
+  chat.appendChild(div);
+  inp.value = '';
+  chat.scrollTop = chat.scrollHeight;
+  setTimeout(() => {
+    const replies = ['That sounds great! 😊', 'Sure, I can do that!', 'Perfect, see you then!', 'Let me check and get back to you.', 'Okay! Send me the address 📍'];
+    const r = document.createElement('div');
+    r.className = 'msg them';
+    r.innerHTML = `<div class="msg-bubble">${replies[Math.floor(Math.random()*replies.length)]}</div><div class="msg-time">${new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'})}</div>`;
+    chat.appendChild(r);
+    chat.scrollTop = chat.scrollHeight;
+  }, 1000);
+}
+
+function toggleMenu() {
+  // mobile menu placeholder
+  showToast('Mobile menu — connect your nav links here', 'success');
+}
+
+// keyboard close
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
