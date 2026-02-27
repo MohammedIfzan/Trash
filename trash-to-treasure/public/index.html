@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trash To Treasure</title>
+<script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#1a56db;--blue-dark:#1240a8;--blue-light:#3b82f6;--blue-pale:#eff6ff;
+  --navy:#0f1e3d;--accent:#f59e0b;--accent2:#10b981;--red:#ef4444;
+  --text:#0f172a;--text2:#475569;--muted:#94a3b8;--border:#e2e8f0;
+  --card:#ffffff;--bg:#f8fafc;--sidebar-w:260px;--topbar-h:64px;
+  --shadow:0 4px 16px rgba(26,86,219,0.1);--shadow-lg:0 12px 40px rgba(26,86,219,0.15);
+  --radius:16px;
+}
+[data-theme="dark"] {
+  --text:#f1f5f9;--text2:#94a3b8;--muted:#64748b;--border:#1e2d4a;
+  --card:#0f1e3d;--bg:#070f1e;--blue-pale:rgba(26,86,219,0.12);--navy:#162445;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;transition:background .3s,color .3s;}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;}
+button{cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+input,textarea,select{font-family:'Plus Jakarta Sans',sans-serif;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh;}
+.sidebar{width:var(--sidebar-w);background:var(--navy);position:fixed;left:0;top:0;bottom:0;z-index:200;display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s;}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.logo-mark{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:#fff;line-height:1.1;}
+.logo-mark span{color:var(--accent);}
+.logo-sub{font-size:0.68rem;color:rgba(255,255,255,0.35);letter-spacing:1.2px;text-transform:uppercase;margin-top:3px;}
+.sidebar-nav{padding:14px 12px;flex:1;}
+.nav-sec-lbl{font-size:0.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);padding:10px 10px 5px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;color:rgba(255,255,255,0.58);font-size:0.855rem;font-weight:500;cursor:pointer;transition:all .2s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.nav-item.active{background:var(--blue);color:#fff;}
+.nav-icon{font-size:1rem;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:0.62rem;font-weight:700;padding:2px 6px;border-radius:50px;}
+.nav-badge.red{background:var(--red);}
+.sidebar-user{padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px;}
+.s-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-light));display:flex;align-items:center;justify-content:center;font-size:0.88rem;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;}
+.s-avatar img{width:100%;height:100%;object-fit:cover;}
+.sui .name{font-size:0.8rem;font-weight:600;color:#fff;}
+.sui .role{font-size:0.68rem;color:rgba(255,255,255,0.38);}
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+.topbar{height:var(--topbar-h);background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:14px;padding:0 24px;transition:background .3s;}
+.ts-wrap{flex:1;max-width:420px;position:relative;}
+.ts-wrap input{width:100%;padding:9px 15px 9px 38px;border:1.5px solid var(--border);border-radius:50px;font-size:0.87rem;background:var(--bg);color:var(--text);outline:none;transition:all .2s;}
+.ts-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,0.1);}
+.ts-si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);}
+.tr{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:0.95rem;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;}
+.icon-btn:hover{background:var(--blue-pale);border-color:var(--blue);color:var(--blue);}
+.icon-btn .dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--card);}
+.page{padding:26px;flex:1;}
+.view{display:none;animation:fadeUp .3s ease;}
+.view.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.pt{font-size:1.6rem;font-weight:900;margin-bottom:4px;}
+.ps{font-size:0.875rem;color:var(--text2);margin-bottom:24px;}
+.btn{padding:8px 18px;border-radius:50px;border:none;font-size:0.83rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s;}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 10px rgba(26,86,219,0.28);}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px);}
+.btn-outline{border:1.5px solid var(--border);background:transparent;color:var(--text2);}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-pale);}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-gold{background:var(--accent);color:#fff;}
+.btn-sm{padding:6px 13px;font-size:0.77rem;}
+.btn-lg{padding:11px 26px;font-size:0.92rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.06);transition:background .3s,border .3s;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:0.81rem;font-weight:600;margin-bottom:5px;display:block;}
+.form-control{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:0.87rem;color:var(--text);background:var(--bg);outline:none;transition:all .2s;}
+.form-control:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,0.1);background:var(--card);}
+textarea.form-control{resize:vertical;min-height:80px;}
+select.form-control{cursor:pointer;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:22px;}
+.tab{padding:9px 18px;font-size:0.87rem;font-weight:600;color:var(--text2);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;}
+.tab:hover,.tab.active{color:var(--blue);}
+.tab.active{border-bottom-color:var(--blue);}
+
+/* LISTING CARDS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;}
+.lcard{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .25s;cursor:pointer;}
+.lcard:hover{border-color:var(--blue);box-shadow:var(--shadow-lg);transform:translateY(-4px);}
+.lc-img{height:170px;position:relative;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden;}
+.lc-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.lc-type{position:absolute;top:9px;left:9px;padding:3px 9px;border-radius:50px;font-size:0.68rem;font-weight:700;}
+.lt-s{background:var(--blue);color:#fff;}
+.lt-f{background:var(--accent2);color:#fff;}
+.lt-fd{background:var(--accent);color:#fff;}
+.lc-wish{position:absolute;top:9px;right:9px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.9);border:none;font-size:0.8rem;display:flex;align-items:center;justify-content:center;transition:transform .2s;}
+.lc-wish:hover{transform:scale(1.15);}
+.lc-body{padding:13px;}
+.lc-title{font-size:0.88rem;font-weight:700;margin-bottom:4px;line-height:1.3;}
+.lc-loc{font-size:0.73rem;color:var(--muted);margin-bottom:7px;}
+.lc-foot{display:flex;align-items:center;justify-content:space-between;}
+.lc-price{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:800;}
+.price-f{color:var(--accent2);}
+.price-p{color:var(--text);}
+.lc-time{font-size:0.7rem;color:var(--muted);}
+.lc-cond{font-size:0.7rem;padding:2px 7px;border-radius:50px;background:var(--blue-pale);color:var(--blue);margin-top:5px;display:inline-block;}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--card);border-radius:22px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding:30px;transform:translateY(14px);transition:transform .3s;border:1px solid var(--border);}
+.overlay.open .modal{transform:translateY(0);}
+.mhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.mtitle{font-size:1.2rem;font-weight:800;}
+.mclose{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:none;display:flex;align-items:center;justify-content:center;font-size:0.88rem;transition:background .2s;color:var(--text2);}
+.mclose:hover{background:var(--blue-pale);color:var(--blue);}
+
+/* IMG PREVIEW */
+.img-previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.img-preview{width:72px;height:72px;border-radius:8px;object-fit:cover;border:2px solid var(--blue);}
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:26px;text-align:center;cursor:pointer;transition:all .2s;color:var(--muted);}
+.upload-zone:hover{border-color:var(--blue);background:var(--blue-pale);color:var(--blue);}
+
+/* CHAT */
+.chat-wrap{display:grid;grid-template-columns:280px 1fr;height:calc(100vh - 130px);gap:0;}
+.chat-list{border-right:1px solid var(--border);overflow-y:auto;}
+.ct{padding:11px 13px;display:flex;gap:9px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border);}
+.ct:hover,.ct.active{background:var(--blue-pale);}
+.ct-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-light));display:flex;align-items:center;justify-content:center;font-size:0.82rem;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;}
+.ct-av img{width:100%;height:100%;object-fit:cover;}
+.ct-name{font-size:0.84rem;font-weight:600;}
+.ct-prev{font-size:0.73rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;}
+.chat-main{display:flex;flex-direction:column;}
+.chat-tb{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;}
+.msg{max-width:68%;}
+.msg.sent{align-self:flex-end;}
+.msg.recv{align-self:flex-start;}
+.mb{padding:9px 13px;border-radius:14px;font-size:0.84rem;line-height:1.5;}
+.recv .mb{background:var(--blue-pale);border-bottom-left-radius:3px;}
+.sent .mb{background:var(--blue);color:#fff;border-bottom-right-radius:3px;}
+.mt{font-size:0.66rem;color:var(--muted);margin-top:3px;}
+.sent .mt{text-align:right;}
+.chat-inp{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.chat-inp input{flex:1;padding:9px 14px;border:1.5px solid var(--border);border-radius:50px;font-size:0.87rem;background:var(--bg);color:var(--text);outline:none;transition:border .2s;}
+.chat-inp input:focus{border-color:var(--blue);}
+.typing-indicator{font-size:0.73rem;color:var(--muted);padding:0 18px 6px;font-style:italic;}
+
+/* AUTH FORM */
+.auth-wrap{max-width:420px;margin:40px auto;}
+.auth-logo{text-align:center;margin-bottom:28px;}
+
+/* TOAST */
+.toast-stack{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:9px;}
+.toast{background:var(--navy);color:#fff;padding:11px 16px;border-radius:11px;font-size:0.83rem;border-left:3px solid var(--blue);transform:translateX(120%);opacity:0;transition:all .3s;max-width:290px;box-shadow:0 6px 20px rgba(0,0,0,0.2);}
+.toast.show{transform:translateX(0);opacity:1;}
+.toast.success{border-left-color:#10b981;}
+.toast.error{border-left-color:#ef4444;}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;transition:all .2s;}
+.sc:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.sc-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:12px;}
+.sc-num{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:800;margin-bottom:2px;}
+.sc-lbl{font-size:0.76rem;color:var(--text2);}
+.sc-trend{font-size:0.7rem;font-weight:600;margin-top:5px;}
+.trend-up{color:var(--accent2);}
+
+/* Profile */
+.prof-cover{height:200px;border-radius:var(--radius);background:linear-gradient(135deg,var(--navy),#1e3a8a,var(--blue-light));position:relative;margin-bottom:60px;overflow:hidden;}
+.prof-av{position:absolute;bottom:-46px;left:28px;width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-light));border:4px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;color:#fff;font-family:'Playfair Display',serif;overflow:hidden;}
+.prof-av img{width:100%;height:100%;object-fit:cover;}
+
+/* Misc */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:199;}
+.sidebar-overlay.open{display:block;}
+.empty{text-align:center;padding:44px 20px;color:var(--muted);}
+.empty .ei{font-size:3rem;margin-bottom:10px;}
+.spinner{border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;width:28px;height:28px;animation:spin .7s linear infinite;margin:40px auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-msg{color:var(--red);font-size:0.8rem;margin-top:4px;}
+.online-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);display:inline-block;margin-right:4px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.ti .tl{font-size:0.87rem;font-weight:500;}
+.ti .ts{font-size:0.76rem;color:var(--text2);margin-top:2px;}
+.toggle{width:40px;height:22px;border-radius:50px;background:var(--border);position:relative;cursor:pointer;transition:background .25s;border:none;flex-shrink:0;}
+.toggle.on{background:var(--blue);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .25s;}
+.toggle.on::after{transform:translateX(18px);}
+.badge{padding:3px 10px;border-radius:50px;font-size:0.7rem;font-weight:600;}
+.bv{background:#dbeafe;color:var(--blue);}
+.bd{background:#d1fae5;color:#065f46;}
+.bt{background:#fef3c7;color:#92400e;}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .chat-wrap{grid-template-columns:1fr;}
+  .chat-list{display:none;}
+  .form-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">Trash To<br><span>Treasure</span></div>
+    <div class="logo-sub">Give · Resell · Feed · Connect</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-sec-lbl">Discover</div>
+    <button class="nav-item active" onclick="nav('listings',this)"><span class="nav-icon">🛍️</span>Browse Listings</button>
+    <button class="nav-item" onclick="nav('food',this)"><span class="nav-icon">🍱</span>Food Share</button>
+    <div class="nav-sec-lbl">You</div>
+    <button class="nav-item" onclick="nav('chat',this)" id="chatNavBtn"><span class="nav-icon">💬</span>Messages <span class="nav-badge red" id="unreadBadge" style="display:none">0</span></button>
+    <button class="nav-item" onclick="nav('profile',this)"><span class="nav-icon">👤</span>My Profile</button>
+    <button class="nav-item" onclick="nav('post',this)"><span class="nav-icon">➕</span>Post a Listing</button>
+    <div class="nav-sec-lbl" id="adminNav" style="display:none">Admin</div>
+    <button class="nav-item" id="adminDashBtn" style="display:none" onclick="nav('admin',this)"><span class="nav-icon">📊</span>Dashboard</button>
+    <button class="nav-item" id="adminApprBtn" style="display:none" onclick="nav('approval',this)"><span class="nav-icon">✅</span>Approvals <span class="nav-badge red" id="pendingBadge">0</span></button>
+  </nav>
+  <div class="sidebar-user" id="sidebarUser">
+    <div class="s-avatar" id="sbAvatar">?</div>
+    <div class="sui" id="sbUserInfo"><div class="name">Guest</div><div class="role">Not logged in</div></div>
+    <button class="icon-btn" style="border:none;color:rgba(255,255,255,0.4)" onclick="nav('settings',null)">⚙️</button>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" onclick="toggleSidebar()" style="display:none">☰</button>
+    <div class="ts-wrap">
+      <span class="ts-si">🔍</span>
+      <input type="text" placeholder="Search listings, food, people..." id="searchInput" oninput="searchListings(this.value)">
+    </div>
+    <div class="tr">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" onclick="toggleNotifs()" title="Notifications"><span>🔔</span><span class="dot" id="notifDot" style="display:none"></span></button>
+      <div id="authButtons">
+        <button class="btn btn-outline btn-sm" onclick="nav('login',null)">Login</button>
+        <button class="btn btn-primary btn-sm" onclick="nav('register',null)">Sign Up</button>
+      </div>
+      <div id="userMenu" style="display:none">
+        <button class="btn btn-primary btn-sm" onclick="nav('post',null)">+ Post Ad</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- ══ LISTINGS VIEW ══ -->
+    <div class="view active" id="view-listings">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px">
+        <div><div class="pt">Browse Listings</div><div class="ps">Electronics · Clothes · Furniture · More</div></div>
+        <button class="btn btn-primary" onclick="nav('post',null)">+ Post Ad</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="filterListings('all',this)">All</button>
+        <button class="tab" onclick="filterListings('resale',this)">For Sale 🏷️</button>
+        <button class="tab" onclick="filterListings('donate',this)">Free / Donate 🎁</button>
+        <button class="tab" onclick="filterListings('electronics',this)">Electronics 📱</button>
+        <button class="tab" onclick="filterListings('clothes',this)">Clothes 👗</button>
+        <button class="tab" onclick="filterListings('furniture',this)">Furniture 🪑</button>
+      </div>
+      <div id="listingsContainer"><div class="spinner"></div></div>
+    </div>
+
+    <!-- ══ FOOD VIEW ══ -->
+    <div class="view" id="view-food">
+      <div class="pt">🍱 Food Share</div>
+      <div class="ps">Surplus food matched to nearby orphanages</div>
+      <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #f59e0b;border-radius:var(--radius);padding:16px 22px;margin-bottom:22px;display:flex;align-items:center;gap:14px">
+        <span style="font-size:2rem">🚨</span>
+        <div><div style="font-weight:700;color:#78350f">Have surplus food? Don't throw — Share!</div><div style="font-size:0.82rem;color:#92400e;margin-top:3px">Posted food is auto-matched to the nearest verified orphanage.</div></div>
+        <button class="btn btn-gold btn-sm" style="margin-left:auto;flex-shrink:0" onclick="nav('post',null);selectPostType('food')">Post Food</button>
+      </div>
+      <div id="foodContainer"><div class="spinner"></div></div>
+    </div>
+
+    <!-- ══ POST LISTING VIEW ══ -->
+    <div class="view" id="view-post">
+      <div class="pt">📦 Post a Listing</div>
+      <div class="ps">Resell, donate, or share food with your community</div>
+      <div class="card" style="max-width:640px">
+        <!-- Type selector -->
+        <div class="form-group">
+          <div class="form-label">Listing Type</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px" id="typeSelector">
+            <div onclick="selectPostType('resale')" id="pt-resale" style="border:2px solid var(--blue);background:var(--blue-pale);border-radius:12px;padding:14px;text-align:center;cursor:pointer"><div style="font-size:1.5rem">🏷️</div><div style="font-size:0.8rem;font-weight:700;margin-top:5px">For Sale</div></div>
+            <div onclick="selectPostType('donate')" id="pt-donate" style="border:2px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer"><div style="font-size:1.5rem">🎁</div><div style="font-size:0.8rem;font-weight:700;margin-top:5px">Donate Free</div></div>
+            <div onclick="selectPostType('food')" id="pt-food" style="border:2px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer"><div style="font-size:1.5rem">🍱</div><div style="font-size:0.8rem;font-weight:700;margin-top:5px">Food Share</div></div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-control" id="postCategory">
+              <option value="electronics">Electronics</option>
+              <option value="clothes">Clothes & Apparel</option>
+              <option value="furniture">Furniture</option>
+              <option value="food">Food Items</option>
+              <option value="books">Books</option>
+              <option value="appliances">Appliances</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Condition</label>
+            <select class="form-control" id="postCondition">
+              <option value="like-new">Like New</option>
+              <option value="good" selected>Good</option>
+              <option value="fair">Fair / Used</option>
+              <option value="brand-new">Brand New</option>
+              <option value="na">N/A (Food)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input class="form-control" id="postTitle" placeholder="e.g. Samsung Galaxy S22, Cotton Sarees, Biryani 20 plates">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea class="form-control" id="postDesc" placeholder="Describe the item — condition, age, why you're selling/donating..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group" id="priceGroup">
+            <label class="form-label">Price (₹)</label>
+            <input type="number" class="form-control" id="postPrice" placeholder="0 for free" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">City *</label>
+            <input class="form-control" id="postCity" placeholder="Coimbatore" value="Coimbatore">
+          </div>
+        </div>
+        <div class="form-group" id="foodExpGroup" style="display:none">
+          <label class="form-label">⏰ Food Available Until</label>
+          <input type="datetime-local" class="form-control" id="postFoodExp">
+        </div>
+        <div class="form-group" id="foodSrvGroup" style="display:none">
+          <label class="form-label">Number of Servings</label>
+          <input type="number" class="form-control" id="postServings" placeholder="e.g. 20">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags (comma separated)</label>
+          <input class="form-control" id="postTags" placeholder="e.g. samsung, mobile, android">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photos (up to 5)</label>
+          <div class="upload-zone" onclick="document.getElementById('photoInput').click()">
+            <div style="font-size:1.8rem;margin-bottom:6px">📷</div>
+            <div style="font-size:0.84rem">Click to select photos</div>
+            <div style="font-size:0.73rem;margin-top:3px;opacity:0.7">JPG, PNG up to 5MB each</div>
+          </div>
+          <input type="file" id="photoInput" multiple accept="image/*" style="display:none" onchange="previewPhotos(this)">
+          <div class="img-previews" id="imgPreviews"></div>
+        </div>
+        <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="submitListing()" id="submitBtn">🚀 Submit for Approval</button>
+        <p style="font-size:0.78rem;color:var(--muted);text-align:center;margin-top:8px">Listings are reviewed by our team before going live.</p>
+      </div>
+    </div>
+
+    <!-- ══ CHAT VIEW ══ -->
+    <div class="view" id="view-chat">
+      <div class="pt" style="margin-bottom:16px">Messages</div>
+      <div class="chat-wrap card" style="padding:0">
+        <div class="chat-list" id="convList"><div class="spinner"></div></div>
+        <div class="chat-main">
+          <div class="chat-tb" id="chatTopbar">
+            <div class="ct-av" id="chatPartnerAv">👤</div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem" id="chatPartnerName">Select a conversation</div>
+              <div style="font-size:0.72rem" id="chatPartnerStatus"></div>
+            </div>
+          </div>
+          <div class="chat-msgs" id="chatMessages">
+            <div class="empty"><div class="ei">💬</div><p>Select a conversation to start chatting</p></div>
+          </div>
+          <div class="typing-indicator" id="typingIndicator"></div>
+          <div class="chat-inp">
+            <input type="text" placeholder="Type a message..." id="msgInput" onkeydown="if(event.key==='Enter')sendMessage()" oninput="sendTyping()">
+            <button class="icon-btn" onclick="showToast('📷 Image upload in chat coming soon!','info')">📷</button>
+            <button class="btn btn-primary btn-sm" onclick="sendMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PROFILE VIEW ══ -->
+    <div class="view" id="view-profile">
+      <div class="prof-cover" id="profCover">
+        <div id="profAv" class="prof-av" style="font-size:2rem">👤</div>
+        <div style="position:absolute;bottom:12px;right:14px;display:flex;gap:8px">
+          <label style="cursor:pointer"><button class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25)" onclick="document.getElementById('coverInput').click()">📷 Edit Cover</button></label>
+          <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="uploadCover(this)">
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <div id="profName" style="font-size:1.35rem;font-weight:900">Loading...</div>
+            <label style="cursor:pointer"><span style="font-size:0.8rem;color:var(--blue);cursor:pointer" onclick="document.getElementById('avatarInput').click()">📷</span></label>
+            <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+          </div>
+          <div id="profHandle" style="font-size:0.8rem;color:var(--muted)"></div>
+          <div id="profBio" style="font-size:0.87rem;color:var(--text2);margin-top:6px;line-height:1.6;max-width:500px"></div>
+          <div style="display:flex;gap:24px;margin-top:12px">
+            <div><div id="profListings" style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:800">0</div><div style="font-size:0.7rem;color:var(--muted)">Listings</div></div>
+            <div><div id="profFollowers" style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:800">0</div><div style="font-size:0.7rem;color:var(--muted)">Followers</div></div>
+            <div><div id="profRating" style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:800">—</div><div style="font-size:0.7rem;color:var(--muted)">Rating</div></div>
+          </div>
+        </div>
+        <button class="btn btn-outline" onclick="nav('settings',null)">⚙️ Edit Profile</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active">My Listings</button>
+        <button class="tab">Bookmarks</button>
+      </div>
+      <div id="myListingsGrid"><div class="spinner"></div></div>
+    </div>
+
+    <!-- ══ SETTINGS VIEW ══ -->
+    <div class="view" id="view-settings">
+      <div class="pt">Settings</div>
+      <div class="ps">Update your account, privacy & preferences</div>
+      <div class="card" style="max-width:560px">
+        <div style="font-weight:700;margin-bottom:16px">👤 Account</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First Name</label><input class="form-control" id="setFirst"></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input class="form-control" id="setLast"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Bio</label><textarea class="form-control" id="setBio" placeholder="Tell the community about yourself"></textarea></div>
+        <div class="form-group"><label class="form-label">City</label><input class="form-control" id="setCity"></div>
+        <div class="form-group"><label class="form-label">Mobile</label><input class="form-control" id="setMobile" type="tel"></div>
+        <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+        <div class="form-group" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border)">
+          <div style="font-weight:700;margin-bottom:14px">🔒 Privacy</div>
+          <div class="toggle-row"><div class="ti"><div class="tl">Public Profile</div><div class="ts">Anyone can see your profile</div></div><button class="toggle on" id="tPrivacy" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><div class="ti"><div class="tl">Show Phone Number</div><div class="ts">Display on listings</div></div><button class="toggle" id="tPhone" onclick="this.classList.toggle('on')"></button></div>
+          <div class="toggle-row"><div class="ti"><div class="tl">Food Alerts</div><div class="ts">Get notified of food share near you</div></div><button class="toggle on" id="tFood" onclick="this.classList.toggle('on')"></button></div>
+        </div>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+          <div style="font-weight:700;margin-bottom:14px">🎨 Appearance</div>
+          <div style="display:flex;gap:12px">
+            <div onclick="setTheme('light')" style="border:2px solid var(--border);border-radius:10px;padding:14px 20px;cursor:pointer;flex:1;text-align:center;background:#f8fafc">☀️<div style="font-size:0.78rem;font-weight:600;margin-top:4px;color:#0f172a">Light</div></div>
+            <div onclick="setTheme('dark')" style="border:2px solid var(--border);border-radius:10px;padding:14px 20px;cursor:pointer;flex:1;text-align:center;background:#0f1e3d">🌙<div style="font-size:0.78rem;font-weight:600;margin-top:4px;color:#fff">Dark</div></div>
+          </div>
+        </div>
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+          <div style="font-weight:700;margin-bottom:10px">🔐 Change Password</div>
+          <div class="form-group"><label class="form-label">Current Password</label><input type="password" class="form-control" id="setPwdCur"></div>
+          <div class="form-group"><label class="form-label">New Password</label><input type="password" class="form-control" id="setPwdNew"></div>
+          <button class="btn btn-outline" onclick="changePassword()">Update Password</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ LOGIN VIEW ══ -->
+    <div class="view" id="view-login">
+      <div class="auth-wrap">
+        <div class="auth-logo">
+          <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900">Trash To <span style="color:var(--accent)">Treasure</span></div>
+          <div style="font-size:0.87rem;color:var(--muted);margin-top:4px">Welcome back! Log in to your account.</div>
+        </div>
+        <div class="card">
+          <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-control" id="loginEmail" placeholder="you@example.com"></div>
+          <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-control" id="loginPwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"></div>
+          <div class="err-msg" id="loginErr" style="margin-bottom:10px"></div>
+          <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="login()" id="loginBtn">Login</button>
+          <div style="text-align:center;margin-top:16px;font-size:0.84rem;color:var(--muted)">
+            Don't have an account? <span style="color:var(--blue);cursor:pointer;font-weight:600" onclick="nav('register',null)">Sign Up</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ REGISTER VIEW ══ -->
+    <div class="view" id="view-register">
+      <div class="auth-wrap" style="max-width:480px">
+        <div class="auth-logo">
+          <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900">Join Trash To <span style="color:var(--accent)">Treasure</span></div>
+          <div style="font-size:0.87rem;color:var(--muted);margin-top:4px">Create your free account today.</div>
+        </div>
+        <div class="card">
+          <div class="tabs">
+            <button class="tab active" onclick="regTab('user',this)">User Account</button>
+            <button class="tab" onclick="regTab('orphanage',this)">Orphanage</button>
+          </div>
+          <div id="rt-user">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">First Name *</label><input class="form-control" id="regFirst" placeholder="Arjun"></div>
+              <div class="form-group"><label class="form-label">Last Name *</label><input class="form-control" id="regLast" placeholder="Kumar"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-control" id="regEmail" placeholder="arjun@example.com"></div>
+            <div class="form-group"><label class="form-label">Mobile</label><input type="tel" class="form-control" id="regMobile" placeholder="+91 9XXXXXXXXX"></div>
+            <div class="form-group"><label class="form-label">City</label><input class="form-control" id="regCity" placeholder="Coimbatore" value="Coimbatore"></div>
+            <div class="form-group"><label class="form-label">Password *</label><input type="password" class="form-control" id="regPwd" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')register()"></div>
+            <div class="err-msg" id="regErr" style="margin-bottom:10px"></div>
+            <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="register()" id="regBtn">Create Account</button>
+          </div>
+          <div id="rt-orphanage" style="display:none">
+            <div style="background:var(--blue-pale);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.82rem;color:var(--blue)">🏠 Register to receive auto-matched food donations from your area.</div>
+            <div class="form-group"><label class="form-label">Orphanage Name *</label><input class="form-control" id="orName" placeholder="e.g. Asha Children's Trust"></div>
+            <div class="form-group"><label class="form-label">Registration Number *</label><input class="form-control" id="orReg" placeholder="NGO / Trust reg. number"></div>
+            <div class="form-group"><label class="form-label">Address *</label><textarea class="form-control" id="orAddr" placeholder="Full address with pincode"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">No. of Children</label><input type="number" class="form-control" id="orKids" placeholder="80"></div>
+              <div class="form-group"><label class="form-label">Contact Person *</label><input class="form-control" id="orContact" placeholder="Full name"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Phone *</label><input type="tel" class="form-control" id="orPhone"></div>
+              <div class="form-group"><label class="form-label">City *</label><input class="form-control" id="orCity" value="Coimbatore"></div>
+            </div>
+            <button class="btn btn-gold btn-lg" style="width:100%;justify-content:center" onclick="showToast('✅ Application submitted! We\'ll verify in 24h.','success');nav('listings',null)">Submit Application</button>
+          </div>
+          <div style="text-align:center;margin-top:14px;font-size:0.84rem;color:var(--muted)">
+            Already have an account? <span style="color:var(--blue);cursor:pointer;font-weight:600" onclick="nav('login',null)">Log In</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ADMIN DASHBOARD ══ -->
+    <div class="view" id="view-admin">
+      <div class="pt">Admin Dashboard</div>
+      <div class="ps">Platform analytics and management</div>
+      <div class="stats-grid" id="adminStats"><div class="spinner"></div></div>
+      <div class="card" style="margin-top:18px">
+        <div style="font-weight:700;margin-bottom:14px">👥 Recent Users</div>
+        <div id="adminUsersTable"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- ══ APPROVAL VIEW ══ -->
+    <div class="view" id="view-approval">
+      <div class="pt">Content Approval Queue</div>
+      <div class="ps">Review pending listings before they go live</div>
+      <div id="approvalList"><div class="spinner"></div></div>
+    </div>
+
+  </div><!-- /page -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- TOAST STACK -->
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════════════════
+const API = 'http://localhost:5000/api';
+let token = localStorage.getItem('ttt_token');
+let currentUser = JSON.parse(localStorage.getItem('ttt_user') || 'null');
+let socket = null;
+let currentConvId = null;
+let postType = 'resale';
+let typingTimer = null;
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  updateAuthUI();
+  loadListings();
+  checkResponsive();
+  if (token) connectSocket();
+  setTimeout(() => showToast('👋 Welcome to Trash To Treasure!', 'success'), 600);
+});
+
+// ══════════════════════════════════════════════════════
+//  API HELPER
+// ══════════════════════════════════════════════════════
+async function api(method, endpoint, data, isFormData = false) {
+  const opts = {
+    method,
+    headers: {},
+  };
+  if (token) opts.headers['Authorization'] = `Bearer ${token}`;
+  if (data && !isFormData) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(data);
+  } else if (data && isFormData) {
+    opts.body = data; // FormData
+  }
+  const res = await fetch(`${API}${endpoint}`, opts);
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.message || 'Request failed');
+  return json;
+}
+
+// ══════════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════════
+async function login() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pwd   = document.getElementById('loginPwd').value;
+  const errEl = document.getElementById('loginErr');
+  const btn   = document.getElementById('loginBtn');
+  errEl.textContent = '';
+  if (!email || !pwd) { errEl.textContent = 'Please fill in all fields.'; return; }
+  btn.textContent = 'Logging in...'; btn.disabled = true;
+  try {
+    const res = await api('POST', '/auth/login', { email, password: pwd });
+    token = res.token;
+    currentUser = res.data.user;
+    localStorage.setItem('ttt_token', token);
+    localStorage.setItem('ttt_user', JSON.stringify(currentUser));
+    updateAuthUI();
+    connectSocket();
+    nav('listings', null);
+    showToast(`✅ Welcome back, ${currentUser.firstName}!`, 'success');
+  } catch (err) {
+    errEl.textContent = err.message;
+  } finally { btn.textContent = 'Login'; btn.disabled = false; }
+}
+
+async function register() {
+  const first = document.getElementById('regFirst').value.trim();
+  const last  = document.getElementById('regLast').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pwd   = document.getElementById('regPwd').value;
+  const mobile= document.getElementById('regMobile').value.trim();
+  const city  = document.getElementById('regCity').value.trim();
+  const errEl = document.getElementById('regErr');
+  const btn   = document.getElementById('regBtn');
+  errEl.textContent = '';
+  if (!first || !last || !email || !pwd) { errEl.textContent = 'Fill in all required fields.'; return; }
+  btn.textContent = 'Creating account...'; btn.disabled = true;
+  try {
+    const res = await api('POST', '/auth/signup', { firstName: first, lastName: last, email, password: pwd, mobile, city });
+    token = res.token;
+    currentUser = res.data.user;
+    localStorage.setItem('ttt_token', token);
+    localStorage.setItem('ttt_user', JSON.stringify(currentUser));
+    updateAuthUI();
+    connectSocket();
+    nav('listings', null);
+    showToast(`🎉 Welcome to Trash To Treasure, ${currentUser.firstName}!`, 'success');
+  } catch (err) {
+    errEl.textContent = err.message;
+  } finally { btn.textContent = 'Create Account'; btn.disabled = false; }
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('ttt_token');
+  localStorage.removeItem('ttt_user');
+  if (socket) socket.disconnect();
+  updateAuthUI();
+  nav('listings', null);
+  showToast('👋 Logged out!', 'info');
+}
+
+function updateAuthUI() {
+  const auth = document.getElementById('authButtons');
+  const menu = document.getElementById('userMenu');
+  const sbInfo = document.getElementById('sbUserInfo');
+  const sbAv = document.getElementById('sbAvatar');
+  const adminNav = document.getElementById('adminNav');
+  const adminDash = document.getElementById('adminDashBtn');
+  const adminAppr = document.getElementById('adminApprBtn');
+  if (currentUser) {
+    auth.style.display = 'none';
+    menu.style.display = 'flex';
+    sbInfo.innerHTML = `<div class="name">${currentUser.firstName} ${currentUser.lastName}</div><div class="role">${currentUser.role}</div>`;
+    if (currentUser.avatar) {
+      sbAv.innerHTML = `<img src="${currentUser.avatar}" alt="">`;
+    } else {
+      sbAv.textContent = currentUser.firstName.charAt(0).toUpperCase();
+    }
+    if (['admin','moderator'].includes(currentUser.role)) {
+      adminNav.style.display = 'block';
+      adminDash.style.display = 'flex';
+      adminAppr.style.display = 'flex';
+    }
+  } else {
+    auth.style.display = 'flex';
+    menu.style.display = 'none';
+    sbInfo.innerHTML = '<div class="name">Guest</div><div class="role">Not logged in</div>';
+    sbAv.textContent = '?';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  LISTINGS
+// ══════════════════════════════════════════════════════
+let currentFilter = { type: 'all', cat: '' };
+
+async function loadListings(type = '', cat = '') {
+  const container = document.getElementById('listingsContainer');
+  container.innerHTML = '<div class="spinner"></div>';
+  try {
+    let url = '/listings?status=approved&limit=24';
+    if (type && type !== 'all') {
+      if (['resale','donate','food'].includes(type)) url += `&type=${type}`;
+      else url += `&category=${type}`;
+    }
+    const res = await api('GET', url);
+    renderListings(res.data.listings, container);
+  } catch (err) {
+    // Show demo cards if backend not running
+    renderDemoListings(container);
+  }
+}
+
+function renderListings(listings, container) {
+  if (!listings || !listings.length) {
+    container.innerHTML = `<div class="empty"><div class="ei">📦</div><p>No listings found. Be the first to post!</p></div>`;
+    return;
+  }
+  container.innerHTML = `<div class="grid">${listings.map(listingCard).join('')}</div>`;
+}
+
+function listingCard(l) {
+  const imgContent = l.images && l.images.length
+    ? `<img src="${l.images[0]}" alt="${l.title}">`
+    : emojiForCat(l.category);
+  const typeLabel = l.type === 'resale' ? '<span class="lc-type lt-s">FOR SALE</span>' : l.type === 'food' ? '<span class="lc-type lt-fd">FOOD</span>' : '<span class="lc-type lt-f">FREE</span>';
+  const price = l.type === 'donate' || l.price === 0
+    ? `<span class="lc-price price-f">FREE</span>`
+    : `<span class="lc-price price-p">₹${l.price.toLocaleString()}</span>`;
+  const timeAgo = timeSince(new Date(l.createdAt));
+  return `
+    <div class="lcard" onclick="openListing('${l._id}')">
+      <div class="lc-img" style="background:${bgForCat(l.category)}">${imgContent}${typeLabel}
+        <button class="lc-wish" onclick="event.stopPropagation();bookmarkListing('${l._id}',this)">🤍</button>
+      </div>
+      <div class="lc-body">
+        <div class="lc-title">${l.title}</div>
+        <div class="lc-loc">📍 ${l.location?.area || ''} ${l.location?.city || ''}</div>
+        <div class="lc-foot">${price}<span class="lc-time">${timeAgo}</span></div>
+        <span class="lc-cond">${condLabel(l.condition)}</span>
+      </div>
+    </div>`;
+}
+
+function renderDemoListings(container) {
+  const demos = [
+    {_id:'d1',title:'Samsung Galaxy S22 128GB',type:'resale',category:'electronics',price:28000,location:{city:'Coimbatore',area:'Gandhipuram'},condition:'good',images:[],createdAt:new Date(Date.now()-7200000)},
+    {_id:'d2',title:"Women's Sarees — 5 pcs",type:'donate',category:'clothes',price:0,location:{city:'Coimbatore',area:'RS Puram'},condition:'fair',images:[],createdAt:new Date(Date.now()-18000000)},
+    {_id:'d3',title:'3-Seater Sofa Set',type:'resale',category:'furniture',price:8500,location:{city:'Coimbatore',area:'Peelamedu'},condition:'good',images:[],createdAt:new Date(Date.now()-86400000)},
+    {_id:'d4',title:'HP Laptop Core i3',type:'donate',category:'electronics',price:0,location:{city:'Coimbatore',area:'Saibaba Colony'},condition:'fair',images:[],createdAt:new Date(Date.now()-10800000)},
+    {_id:'d5',title:'LG Smart TV 43"',type:'resale',category:'electronics',price:12500,location:{city:'Coimbatore',area:'Hopes College'},condition:'like-new',images:[],createdAt:new Date(Date.now()-14400000)},
+    {_id:'d6',title:'Study Table + Chair',type:'donate',category:'furniture',price:0,location:{city:'Coimbatore',area:'Kovaipudur'},condition:'fair',images:[],createdAt:new Date(Date.now()-172800000)},
+  ];
+  renderListings(demos, container);
+}
+
+function filterListings(type, el) {
+  document.querySelectorAll('#view-listings .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  loadListings(type);
+}
+
+function searchListings(q) {
+  if (!q) { loadListings(); return; }
+  clearTimeout(window._searchTimer);
+  window._searchTimer = setTimeout(async () => {
+    const container = document.getElementById('listingsContainer');
+    container.innerHTML = '<div class="spinner"></div>';
+    try {
+      const res = await api('GET', `/listings?search=${encodeURIComponent(q)}`);
+      renderListings(res.data.listings, container);
+    } catch { renderDemoListings(container); }
+  }, 350);
+}
+
+async function openListing(id) {
+  if (id.startsWith('d')) { showToast('👁️ Connect backend to see full details!','info'); return; }
+  try {
+    const res = await api('GET', `/listings/${id}`);
+    const l = res.data.listing;
+    showToast(`📦 ${l.title} — ₹${l.price || 'FREE'}`, 'info');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function bookmarkListing(id, btn) {
+  if (!token) { showToast('🔒 Login to bookmark listings!', 'info'); return; }
+  if (id.startsWith('d')) { btn.textContent = btn.textContent==='🤍'?'❤️':'🤍'; showToast('🔖 Bookmarked!','success'); return; }
+  try {
+    const res = await api('POST', `/listings/${id}/bookmark`);
+    btn.textContent = res.bookmarked ? '❤️' : '🤍';
+    showToast(res.bookmarked ? '❤️ Bookmarked!' : '🤍 Removed', 'success');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+// ══════════════════════════════════════════════════════
+//  FOOD SHARE
+// ══════════════════════════════════════════════════════
+async function loadFood() {
+  const container = document.getElementById('foodContainer');
+  container.innerHTML = '<div class="spinner"></div>';
+  try {
+    const res = await api('GET', '/listings/food/nearby?city=Coimbatore');
+    const { foodListings, orphanages } = res.data;
+    if (!foodListings.length) {
+      container.innerHTML = `<div class="empty"><div class="ei">🍱</div><p>No food listings right now. Post one!</p></div>`;
+      return;
+    }
+    container.innerHTML = `<div class="grid">${foodListings.map(l => foodCard(l, orphanages)).join('')}</div>`;
+  } catch {
+    container.innerHTML = `<div class="grid">
+      ${demoFoodCard('🍛','Sambar Rice & Papad — 30 plates','Singanallur','Sri Balaji Children\'s Home','1.2km','4h')}
+      ${demoFoodCard('🥗','Veg Biryani — 15 servings','Gandhipuram','Asha Children\'s Trust','0.8km','2h')}
+      ${demoFoodCard('🍞','Bread & Butter Packs — 50','RS Puram','Hope Foundation','2.1km','Tomorrow')}
+    </div>`;
+  }
+}
+
+function foodCard(l, orphanages) {
+  const matched = orphanages[0];
+  return `<div class="lcard"><div class="lc-img" style="background:linear-gradient(135deg,#fef3c7,#fde68a);font-size:3rem">🍱<span class="lc-type lt-fd">FOOD</span></div>
+    <div class="lc-body">
+      <div class="lc-title">${l.title}</div>
+      <div class="lc-loc">📍 ${l.location.city} · ${l.food?.servings || '?'} servings</div>
+      <div style="background:#fef3c7;border-radius:8px;padding:7px 10px;font-size:0.77rem;color:#92400e;margin-top:7px">🏠 ${matched ? matched.name : 'Finding match...'}</div>
+      ${l.food?.expiresAt ? `<div style="font-size:0.7rem;color:var(--red);margin-top:5px;font-weight:600">⏰ Expires ${new Date(l.food.expiresAt).toLocaleTimeString()}</div>` : ''}
+    </div></div>`;
+}
+
+function demoFoodCard(emoji, title, area, orphanage, dist, exp) {
+  return `<div class="lcard"><div class="lc-img" style="background:linear-gradient(135deg,#fef3c7,#fde68a);font-size:3rem">${emoji}<span class="lc-type lt-fd">FOOD</span></div>
+    <div class="lc-body">
+      <div class="lc-title">${title}</div>
+      <div class="lc-loc">📍 ${area}</div>
+      <div style="background:#fef3c7;border-radius:8px;padding:7px 10px;font-size:0.77rem;color:#92400e;margin-top:7px">🏠 Matched → <strong>${orphanage}</strong> · ${dist}</div>
+      <div style="font-size:0.7rem;color:var(--red);margin-top:5px;font-weight:600">⏰ Expires in ${exp}</div>
+    </div></div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  POST LISTING
+// ══════════════════════════════════════════════════════
+function selectPostType(type) {
+  postType = type;
+  ['resale','donate','food'].forEach(t => {
+    const el = document.getElementById('pt-'+t);
+    el.style.borderColor = t === type ? 'var(--blue)' : 'var(--border)';
+    el.style.background  = t === type ? 'var(--blue-pale)' : 'transparent';
+  });
+  document.getElementById('priceGroup').style.display    = type === 'donate' ? 'none' : 'block';
+  document.getElementById('foodExpGroup').style.display  = type === 'food' ? 'block' : 'none';
+  document.getElementById('foodSrvGroup').style.display  = type === 'food' ? 'block' : 'none';
+  if (type === 'food') {
+    document.getElementById('postCategory').value = 'food';
+    document.getElementById('postCondition').value = 'na';
+  }
+}
+
+function previewPhotos(input) {
+  const container = document.getElementById('imgPreviews');
+  container.innerHTML = '';
+  Array.from(input.files).slice(0, 5).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.className = 'img-preview';
+      container.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitListing() {
+  if (!token) { showToast('🔒 Please log in to post a listing!', 'info'); nav('login', null); return; }
+  const title = document.getElementById('postTitle').value.trim();
+  const desc  = document.getElementById('postDesc').value.trim();
+  const city  = document.getElementById('postCity').value.trim();
+  if (!title || !desc || !city) { showToast('⚠️ Please fill in all required fields.', 'error'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = '⏳ Uploading...'; btn.disabled = true;
+
+  try {
+    const form = new FormData();
+    form.append('title', title);
+    form.append('description', desc);
+    form.append('type', postType);
+    form.append('category', document.getElementById('postCategory').value);
+    form.append('condition', document.getElementById('postCondition').value);
+    form.append('price', document.getElementById('postPrice').value || 0);
+    form.append('city', city);
+    form.append('tags', document.getElementById('postTags').value);
+    if (postType === 'food') {
+      form.append('foodExpiresAt', document.getElementById('postFoodExp').value);
+      form.append('foodServings', document.getElementById('postServings').value);
+    }
+    const photos = document.getElementById('photoInput').files;
+    Array.from(photos).forEach(f => form.append('images', f));
+
+    await api('POST', '/listings', form, true);
+    showToast('🎉 Listing submitted! Pending admin approval.', 'success');
+    nav('listings', null);
+    // Clear form
+    ['postTitle','postDesc','postPrice','postTags'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('imgPreviews').innerHTML = '';
+  } catch (err) {
+    showToast(`❌ ${err.message}`, 'error');
+  } finally {
+    btn.textContent = '🚀 Submit for Approval'; btn.disabled = false;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  SOCKET.IO — REAL-TIME CHAT
+// ══════════════════════════════════════════════════════
+function connectSocket() {
+  if (!token) return;
+  socket = io('http://localhost:5000', { auth: { token } });
+
+  socket.on('connect', () => console.log('⚡ Socket connected'));
+  socket.on('connect_error', (e) => console.warn('Socket error:', e.message));
+
+  socket.on('chat:newMessage', ({ message }) => {
+    if (message.conversation === currentConvId) appendMessage(message);
+    // Update conversation list preview
+    loadConversations();
+  });
+
+  socket.on('chat:typing', ({ name, isTyping }) => {
+    const el = document.getElementById('typingIndicator');
+    el.textContent = isTyping ? `${name} is typing...` : '';
+  });
+
+  socket.on('notification:new', (notif) => {
+    showToast(`🔔 ${notif.body}`, 'info');
+    document.getElementById('notifDot').style.display = 'block';
+  });
+
+  socket.on('user:online', ({ userId }) => {
+    if (currentConvId) {
+      document.getElementById('chatPartnerStatus').innerHTML = '<span class="online-dot"></span>Online';
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  CHAT
+// ══════════════════════════════════════════════════════
+async function loadConversations() {
+  if (!token) {
+    document.getElementById('convList').innerHTML = `<div class="empty"><div class="ei">🔒</div><p>Login to view messages</p></div>`;
+    return;
+  }
+  try {
+    const res = await api('GET', '/chat/conversations');
+    const list = document.getElementById('convList');
+    if (!res.data.conversations.length) {
+      list.innerHTML = `<div class="empty"><div class="ei">💬</div><p>No conversations yet</p></div>`;
+      return;
+    }
+    list.innerHTML = res.data.conversations.map(conv => {
+      const other = conv.participants.find(p => p._id !== currentUser._id) || conv.participants[0];
+      const unread = conv.unreadCount?.[currentUser._id] || 0;
+      const preview = conv.lastMessage?.text || 'Start chatting...';
+      return `<div class="ct ${conv._id === currentConvId ? 'active' : ''}" onclick="openConversation('${conv._id}','${other._id}','${other.firstName} ${other.lastName}','${other.avatar||''}')">
+        <div class="ct-av">${other.avatar ? `<img src="${other.avatar}">` : other.firstName.charAt(0)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="ct-name">${other.firstName} ${other.lastName}</div>
+          <div class="ct-prev">${preview}</div>
+        </div>
+        ${unread ? `<div style="width:18px;height:18px;border-radius:50%;background:var(--blue);color:#fff;font-size:0.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${unread}</div>` : ''}
+      </div>`;
+    }).join('');
+    const totalUnread = res.data.conversations.reduce((a, c) => a + (c.unreadCount?.[currentUser._id] || 0), 0);
+    const badge = document.getElementById('unreadBadge');
+    if (totalUnread > 0) { badge.style.display = 'inline'; badge.textContent = totalUnread; }
+    else badge.style.display = 'none';
+  } catch (err) {
+    document.getElementById('convList').innerHTML = `<div class="empty"><p style="font-size:0.8rem;color:var(--muted)">Connect backend to use chat</p></div>`;
+  }
+}
+
+async function openConversation(convId, partnerId, partnerName, partnerAvatar) {
+  currentConvId = convId;
+  document.getElementById('chatPartnerName').textContent = partnerName;
+  document.getElementById('chatPartnerAv').innerHTML = partnerAvatar ? `<img src="${partnerAvatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : partnerName.charAt(0);
+  document.getElementById('chatPartnerStatus').innerHTML = '<span class="online-dot"></span>Active';
+  if (socket) socket.emit('chat:join', convId);
+  try {
+    const res = await api('GET', `/chat/conversations/${convId}/messages`);
+    const msgs = document.getElementById('chatMessages');
+    msgs.innerHTML = '';
+    res.data.messages.forEach(m => appendMessage(m, false));
+    msgs.scrollTop = msgs.scrollHeight;
+  } catch (err) {
+    document.getElementById('chatMessages').innerHTML = `<div class="empty"><p>Could not load messages</p></div>`;
+  }
+}
+
+function appendMessage(msg, scroll = true) {
+  const msgs = document.getElementById('chatMessages');
+  const isMine = msg.sender._id === currentUser?._id || msg.sender === currentUser?._id;
+  const div = document.createElement('div');
+  div.className = `msg ${isMine ? 'sent' : 'recv'}`;
+  div.innerHTML = `<div class="mb">${msg.text}</div><div class="mt">${formatTime(new Date(msg.createdAt))}</div>`;
+  msgs.appendChild(div);
+  if (scroll) msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendMessage() {
+  if (!token) { showToast('🔒 Login to send messages', 'info'); return; }
+  const inp = document.getElementById('msgInput');
+  const text = inp.value.trim();
+  if (!text || !currentConvId) return;
+  inp.value = '';
+  if (socket && socket.connected) {
+    socket.emit('chat:message', { conversationId: currentConvId, text });
+  } else {
+    try {
+      const res = await api('POST', `/chat/conversations/${currentConvId}/messages`, { text });
+      appendMessage(res.data.message);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+}
+
+let typingTimeout;
+function sendTyping() {
+  if (!socket || !currentConvId) return;
+  socket.emit('chat:typing', { conversationId: currentConvId, isTyping: true });
+  clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => socket.emit('chat:typing', { conversationId: currentConvId, isTyping: false }), 1500);
+}
+
+// ══════════════════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════════════════
+async function loadProfile() {
+  if (!token || !currentUser) {
+    document.getElementById('profName').textContent = 'Please log in';
+    return;
+  }
+  try {
+    const res = await api('GET', '/auth/me');
+    const u = res.data.user;
+    currentUser = u;
+    document.getElementById('profName').textContent = `${u.firstName} ${u.lastName}`;
+    document.getElementById('profHandle').textContent = `@${u.firstName.toLowerCase()}${u.lastName.toLowerCase()} · ${u.city || ''}`;
+    document.getElementById('profBio').textContent = u.bio || 'No bio yet. Add one in Settings!';
+    document.getElementById('profFollowers').textContent = u.followers?.length || 0;
+    document.getElementById('profRating').textContent = u.avgRating ? `${u.avgRating}⭐` : '—';
+    if (u.avatar) {
+      document.getElementById('profAv').innerHTML = `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
+    } else {
+      document.getElementById('profAv').textContent = u.firstName.charAt(0);
+    }
+    if (u.coverPhoto) {
+      document.getElementById('profCover').style.backgroundImage = `url(${u.coverPhoto})`;
+      document.getElementById('profCover').style.backgroundSize = 'cover';
+    }
+    // Load my listings
+    const lr = await api('GET', '/listings/my/listings');
+    document.getElementById('profListings').textContent = lr.data.listings.length;
+    document.getElementById('myListingsGrid').innerHTML =
+      `<div class="grid">${lr.data.listings.map(listingCard).join('')}</div>` ||
+      `<div class="empty"><div class="ei">📦</div><p>You haven't posted anything yet.</p></div>`;
+    // Pre-fill settings
+    document.getElementById('setFirst').value = u.firstName;
+    document.getElementById('setLast').value = u.lastName;
+    document.getElementById('setBio').value = u.bio || '';
+    document.getElementById('setCity').value = u.city || '';
+    document.getElementById('setMobile').value = u.mobile || '';
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function uploadAvatar(input) {
+  if (!input.files[0]) return;
+  showToast('⬆️ Uploading profile photo...', 'info');
+  const form = new FormData();
+  form.append('avatar', input.files[0]);
+  try {
+    const res = await api('POST', '/auth/upload-avatar', form, true);
+    currentUser = res.data.user;
+    localStorage.setItem('ttt_user', JSON.stringify(currentUser));
+    const av = document.getElementById('profAv');
+    av.innerHTML = `<img src="${res.data.avatarUrl}" style="width:100%;height:100%;object-fit:cover;">`;
+    document.getElementById('sbAvatar').innerHTML = `<img src="${res.data.avatarUrl}" alt="">`;
+    showToast('✅ Profile photo updated!', 'success');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function uploadCover(input) {
+  if (!input.files[0]) return;
+  showToast('⬆️ Uploading cover photo...', 'info');
+  const form = new FormData();
+  form.append('cover', input.files[0]);
+  try {
+    const res = await api('POST', '/auth/upload-cover', form, true);
+    document.getElementById('profCover').style.backgroundImage = `url(${res.data.coverUrl})`;
+    document.getElementById('profCover').style.backgroundSize = 'cover';
+    showToast('✅ Cover photo updated!', 'success');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function saveProfile() {
+  try {
+    const res = await api('PATCH', '/auth/update-profile', {
+      firstName: document.getElementById('setFirst').value,
+      lastName:  document.getElementById('setLast').value,
+      bio:       document.getElementById('setBio').value,
+      city:      document.getElementById('setCity').value,
+      mobile:    document.getElementById('setMobile').value,
+    });
+    currentUser = res.data.user;
+    localStorage.setItem('ttt_user', JSON.stringify(currentUser));
+    updateAuthUI();
+    showToast('✅ Profile saved!', 'success');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function changePassword() {
+  const cur = document.getElementById('setPwdCur').value;
+  const newp = document.getElementById('setPwdNew').value;
+  if (!cur || !newp) { showToast('Fill in both fields', 'error'); return; }
+  try {
+    await api('PATCH', '/auth/change-password', { currentPassword: cur, newPassword: newp });
+    showToast('✅ Password updated!', 'success');
+    document.getElementById('setPwdCur').value = '';
+    document.getElementById('setPwdNew').value = '';
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+// ══════════════════════════════════════════════════════
+//  ADMIN
+// ══════════════════════════════════════════════════════
+async function loadAdminDashboard() {
+  try {
+    const res = await api('GET', '/admin/stats');
+    const s = res.data;
+    document.getElementById('adminStats').innerHTML = `
+      <div class="sc"><div class="sc-icon" style="background:var(--blue-pale)">👤</div><div class="sc-num">${s.totalUsers?.toLocaleString()}</div><div class="sc-lbl">Total Users</div></div>
+      <div class="sc"><div class="sc-icon" style="background:#fef3c7">📦</div><div class="sc-num">${s.approvedListings?.toLocaleString()}</div><div class="sc-lbl">Live Listings</div></div>
+      <div class="sc"><div class="sc-icon" style="background:#d1fae5">🎁</div><div class="sc-num">${s.donations?.toLocaleString()}</div><div class="sc-lbl">Donations</div></div>
+      <div class="sc"><div class="sc-icon" style="background:#fee2e2">🚩</div><div class="sc-num">${s.openReports}</div><div class="sc-lbl">Open Reports</div></div>`;
+    const usersRes = await api('GET', '/admin/users?limit=5');
+    document.getElementById('adminUsersTable').innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:0.84rem">
+        <thead><tr style="border-bottom:1px solid var(--border)">${['User','Email','Role','Joined','Action'].map(h=>`<th style="padding:8px;text-align:left;font-size:0.72rem;text-transform:uppercase;color:var(--muted)">${h}</th>`).join('')}</tr></thead>
+        <tbody>${usersRes.data.users.map(u => `
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:10px 8px"><div style="display:flex;align-items:center;gap:8px">
+              <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-light));display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff">${u.firstName.charAt(0)}</div>
+              ${u.firstName} ${u.lastName}</div></td>
+            <td style="padding:10px 8px;color:var(--muted)">${u.email}</td>
+            <td style="padding:10px 8px"><span style="padding:2px 8px;border-radius:50px;font-size:0.68rem;font-weight:700;background:${u.role==='admin'?'#dbeafe':u.role==='moderator'?'#fef3c7':'#f1f5f9'};color:${u.role==='admin'?'var(--blue)':u.role==='moderator'?'#92400e':'var(--text2)'}">${u.role}</span></td>
+            <td style="padding:10px 8px;color:var(--muted)">${new Date(u.createdAt).toLocaleDateString()}</td>
+            <td style="padding:10px 8px"><button class="btn btn-outline btn-sm" onclick="showToast('✏️ User editor opening...','info')">Edit</button></td>
+          </tr>`).join('')}</tbody>
+      </table>`;
+  } catch (err) {
+    document.getElementById('adminStats').innerHTML = `<div style="grid-column:span 4;text-align:center;color:var(--muted);font-size:0.87rem">Connect backend to see real stats</div>`;
+  }
+}
+
+async function loadApprovalQueue() {
+  const container = document.getElementById('approvalList');
+  container.innerHTML = '<div class="spinner"></div>';
+  try {
+    const res = await api('GET', '/admin/pending');
+    if (!res.data.listings.length) {
+      container.innerHTML = `<div class="empty"><div class="ei">✅</div><p>No listings pending approval!</p></div>`;
+      return;
+    }
+    container.innerHTML = res.data.listings.map(l => `
+      <div id="appr-${l._id}" style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:12px">
+        <div style="width:50px;height:50px;border-radius:10px;background:var(--blue-pale);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">${l.images[0] ? `<img src="${l.images[0]}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">` : emojiForCat(l.category)}</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:0.9rem">${l.title}</div>
+          <div style="font-size:0.78rem;color:var(--muted)">${l.type} · ${l.category} · ${l.price ? '₹'+l.price : 'FREE'} · by ${l.seller.firstName} ${l.seller.lastName}</div>
+          <div style="font-size:0.75rem;color:var(--text2);margin-top:3px">${l.description.slice(0,80)}...</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0">
+          <button class="btn btn-primary btn-sm" onclick="approveL('${l._id}')">✅ Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectL('${l._id}')">❌ Reject</button>
+        </div>
+      </div>`).join('');
+    document.getElementById('pendingBadge').textContent = res.data.listings.length;
+  } catch (err) {
+    container.innerHTML = `<div class="empty"><p>Connect backend to manage approvals</p></div>`;
+  }
+}
+
+async function approveL(id) {
+  try {
+    await api('PATCH', `/admin/listings/${id}/approve`);
+    document.getElementById(`appr-${id}`)?.remove();
+    showToast('✅ Listing approved and live!', 'success');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function rejectL(id) {
+  try {
+    await api('PATCH', `/admin/listings/${id}/reject`, { reason: 'Does not meet guidelines' });
+    document.getElementById(`appr-${id}`)?.remove();
+    showToast('❌ Listing rejected', 'info');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function nav(view, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const target = document.getElementById('view-'+view);
+  if (target) target.classList.add('active');
+  if (el) el.classList.add('active');
+  closeSidebar();
+  // On-load triggers
+  if (view === 'food') loadFood();
+  if (view === 'chat') loadConversations();
+  if (view === 'profile') loadProfile();
+  if (view === 'admin') loadAdminDashboard();
+  if (view === 'approval') loadApprovalQueue();
+}
+
+// ══════════════════════════════════════════════════════
+//  THEME
+// ══════════════════════════════════════════════════════
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  setTheme(isDark ? 'light' : 'dark');
+}
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('ttt_theme', t);
+}
+// Restore saved theme
+const savedTheme = localStorage.getItem('ttt_theme');
+if (savedTheme) setTheme(savedTheme);
+
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+function emojiForCat(cat) {
+  const m = {electronics:'📱',clothes:'👗',furniture:'🪑',food:'🍱',books:'📚',appliances:'🏠',other:'📦'};
+  return m[cat] || '📦';
+}
+function bgForCat(cat) {
+  const m = {electronics:'linear-gradient(135deg,#eff6ff,#dbeafe)',clothes:'linear-gradient(135deg,#fdf4ff,#f3e8ff)',furniture:'linear-gradient(135deg,#fef3c7,#fde68a)',food:'linear-gradient(135deg,#fef3c7,#fde68a)',books:'linear-gradient(135deg,#ecfdf5,#d1fae5)',other:'linear-gradient(135deg,#f1f5f9,#e2e8f0)'};
+  return m[cat] || 'var(--blue-pale)';
+}
+function condLabel(c) {
+  const m = {'brand-new':'Brand New','like-new':'Like New','good':'Good Condition','fair':'Fair / Used','na':'N/A'};
+  return m[c] || c;
+}
+function timeSince(date) {
+  const s = Math.floor((new Date() - date) / 1000);
+  if (s < 60) return 'Just now';
+  if (s < 3600) return `${Math.floor(s/60)}m ago`;
+  if (s < 86400) return `${Math.floor(s/3600)}h ago`;
+  return `${Math.floor(s/86400)}d ago`;
+}
+function formatTime(date) {
+  return date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+function showToast(msg, type = 'info') {
+  const stack = document.getElementById('toastStack');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  stack.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 40);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3200);
+}
+
+function toggleNotifs() {
+  showToast('🔔 Notifications panel — connect backend!', 'info');
+  document.getElementById('notifDot').style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════
+//  RESPONSIVE
+// ══════════════════════════════════════════════════════
+function checkResponsive() {
+  document.getElementById('menuBtn').style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+window.addEventListener('resize', checkResponsive);
+
+// Auth tab helper
+function regTab(t, el) {
+  document.querySelectorAll('#view-register .tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('rt-user').style.display = t === 'user' ? 'block' : 'none';
+  document.getElementById('rt-orphanage').style.display = t === 'orphanage' ? 'block' : 'none';
+}
+</script>
+</body>
+</html>
